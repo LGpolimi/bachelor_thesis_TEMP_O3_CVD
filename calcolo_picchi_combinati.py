@@ -1,6 +1,6 @@
 '''
 iniziamo a calcolare i picchi combinati
-    - picchi AREU calcolati dal 90esimo al 99esimo percentile con incremento di 1
+    - picchi AREU calcolati dal 75esimo al 90esimo con incremento 5 e dal 90esimo al 99esimo percentile con incremento di 1
     - picchi CAMS calcolati dal 90esimo al 99esimo percentile con incremento di 1
 
 si tiene conto di un delay che va da 0 a 4 giorni
@@ -10,94 +10,122 @@ salvo un file per ogni giorno di delay, con tutte le informazioni necessarie
 '''
 
 import os
-import pandas as pd
 from datetime import timedelta
+import pandas as pd
 
-# Percorsi di input dei dati
-input_AREU = r"C:\\Users\\bruno\\OneDrive\\Desktop\\dati_calcolo_picchi"
-input_CAMS = r"C:\\Users\\bruno\\OneDrive\\Desktop\\dati_calcolo_picchi\\picchi_CAMS.csv"
+# 1. Percorsi di input e output
+input_AREU = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/03. AREU picchi/Picchi_AREU_tutti_percentili.csv"
+input_CAMS = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/03. CAMS picchi/Picchi_CAMS_tutti_percentili.csv"
+output_path = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/04. Picchi combinati"
 
-# Percorso output per il salvataggio dei dati
-output_path = r"C:\\Users\\bruno\\OneDrive\\Desktop\\dati_calcolo_picchi\\picchi_combinati"
-os.makedirs(output_path, exist_ok=True)  # Creare la directory di output se non esiste
+os.makedirs(output_path, exist_ok=True)
 
-# Carico il dataset CAMS
-cams_df = pd.read_csv(input_CAMS)
-cams_df["time"] = pd.to_datetime(cams_df["time"])  # Assicurarsi che il campo 'time' sia in formato datetime
+# 2. Caricamento unico dei dataset
+print("Caricamento dataset dei picchi AREU e CAMS...")
+areu_all = pd.read_csv(input_AREU)
+cams_all = pd.read_csv(input_CAMS)
 
-# DataFrame per contenere tutti i dati combinati
-all_combinations_df = pd.DataFrame()
+# Convertiamo i campi data in formato datetime
+areu_all["DATA"] = pd.to_datetime(areu_all["DATA"])
+cams_all["DATA"] = pd.to_datetime(cams_all["DATA"])
 
-# Ciclo attraverso i percentili dal 90 al 99
-for percentile_areu in range(90, 100):
-    areu_file = os.path.join(input_AREU, f"Picchi_AREU({percentile_areu}°percentile).csv")
+# 3. Definizione della griglia di percentili
+# AREU: 75, 80, 85, 90 + 91..99
+percentili_areu = [75, 80, 85, 90] + list(range(91, 100))
+# CAMS: 90..99
+percentili_cams = list(range(90, 100))
+delays = range(0, 5)  # Delay da 0 a 4 giorni
 
-    if not os.path.exists(areu_file):
-        print(f"File non trovato: {areu_file}. Saltando questo percentile.")
-        continue
+print("Avvio incroci combinati AREU-CAMS...")
 
-    # Carico i dati AREU per il percentile corrente
-    areu_df = pd.read_csv(areu_file)
-    areu_df["DATA"] = pd.to_datetime(areu_df["DATA"])  # Assicurarsi che il campo 'DATA' sia in formato datetime
+# 4. Elaborazione distinta per ogni delay
+summary_list = []
 
-    # Ciclo attraverso i percentili CAMS
-    for percentile_cams in range(90, 100):
-        # Filtrare il dataset CAMS per il percentile corrente
-        cams_filtered = cams_df[cams_df["percentile"] == percentile_cams]
+for delay in delays:
+    print(f"\n--> Elaborazione per Ritardo (Delay) = {delay} giorni")
+    combined_delay_list = []
 
-        # Ciclo attraverso i ritardi (delay) da 0 a 4 giorni
-        for delay in range(0, 5):
-            # Modifica della data del picco AREU per considerare il delay
-            areu_df["DATA_delay"] = areu_df["DATA"] - timedelta(days=delay)
+    # Creiamo una copia con la data traslata per il lag/delay temporale
+    # Se delay = 2, cerchiamo picco CAMS al giorno T e picco AREU al giorno T + 2 (quindi AREU_DATA - 2 == CAMS_DATA)
+    areu_work = areu_all.copy()
+    areu_work["DATA_CAMS_target"] = areu_work["DATA"] - timedelta(days=delay)
 
-            # Effettuare il merge con i dati CAMS sulla griglia geografica e sulla data modificata
-            combined_df = pd.merge(
-                cams_filtered, areu_df,
-                left_on=["time", "LMB3A_IDcu"],
-                right_on=["DATA_delay", "id_cella"],
+    for p_areu in percentili_areu:
+        areu_sub = areu_work[areu_work["percentile"] == p_areu]
+
+        for p_cams in percentili_cams:
+            cams_sub = cams_all[cams_all["percentile"] == p_cams]
+
+            # Merge spazio-temporale per id_cella e data traslata
+            merged = pd.merge(
+                cams_sub,
+                areu_sub,
+                left_on=["DATA", "id_cella"],
+                right_on=["DATA_CAMS_target", "id_cella"],
                 how="inner",
-                suffixes=("_CAMS", "_AREU")
+                suffixes=("_CAMS", "_AREU"),
             )
 
-            # Aggiungere i dati della combinazione al DataFrame cumulativo
-            combined_df["percentile_AREU"] = percentile_areu
-            combined_df["percentile_CAMS"] = percentile_cams
-            combined_df["ritardo_giorni"] = delay  # Aggiungere la colonna del delay
+            if not merged.empty:
+                merged["percentile_AREU"] = p_areu
+                merged["percentile_CAMS"] = p_cams
+                merged["ritardo_giorni"] = delay
 
-            # Selezionare e rinominare le colonne per il file di output unico
-            combined_df = combined_df[[
-                "percentile_AREU", "percentile_CAMS",
-                "time", "DATA", "LMB3A_IDcu", "ozono", "temperatura", "casi", "ritardo_giorni"
-            ]]
-            combined_df.rename(
-                columns={
-                    "time": "data_CAMS",
-                    "DATA": "data_AREU",
-                    "LMB3A_IDcu": "zona_geografica",
+                # Selezioniamo e rinominiamo le colonne per chiarezza
+                cols_to_keep = {
+                    "DATA_CAMS": "data_CAMS",
+                    "DATA_AREU": "data_AREU",
+                    "id_cella": "zona_geografica",
+                    "percentile_AREU": "percentile_AREU",
+                    "percentile_CAMS": "percentile_CAMS",
+                    "ritardo_giorni": "ritardo_giorni",
                     "ozono": "dato_ozono",
                     "temperatura": "dato_temperatura",
-                    "casi": "numero_casi"
-                },
-                inplace=True
+                    "casi": "numero_casi",
+                }
+
+                # Filtriamo solo le colonne presenti
+                available_cols = [
+                    c for c in cols_to_keep.keys() if c in merged.columns
+                ]
+                merged_clean = merged[available_cols].rename(
+                    columns=cols_to_keep
+                )
+
+                combined_delay_list.append(merged_clean)
+                num_coincidenze = len(merged_clean)
+            else:
+                num_coincidenze = 0
+
+            # Registriamo il riepilogo
+            summary_list.append(
+                {
+                    "percentile_AREU": p_areu,
+                    "percentile_CAMS": p_cams,
+                    "ritardo_giorni": delay,
+                    "numero_picchi_coincidenti": num_coincidenze,
+                }
             )
 
-            # Salvo il DataFrame per il delay corrente
-            delay_output_file = os.path.join(output_path, f"Combinazioni_AREU_CAMS_delay_{delay}.csv")
-            combined_df.to_csv(delay_output_file, index=False)
+    # Concateniamo e salviamo tutti i dati per il delay corrente
+    if combined_delay_list:
+        df_delay_final = pd.concat(combined_delay_list, ignore_index=True)
+        delay_output_file = os.path.join(
+            output_path, f"Combinazioni_AREU_CAMS_delay_{delay}.csv"
+        )
+        df_delay_final.to_csv(delay_output_file, index=False)
+        print(
+            f"   ✅ Salvato file combinazioni delay {delay}: {len(df_delay_final)} righe totali."
+        )
 
-            print(f"File combinato salvato per il delay {delay}: {delay_output_file}")
+# 5. Salvataggio del file di riepilogo generale di tutti i delay e percentili
+summary_df = pd.DataFrame(summary_list)
+summary_output_file = os.path.join(
+    output_path, "Riepilogo_totale_combinazioni_delay.csv"
+)
+summary_df.to_csv(summary_output_file, index=False)
 
-            # Riepilogo per questa combinazione
-            summary_combinations = [{
-                "percentile_AREU": percentile_areu,
-                "percentile_CAMS": percentile_cams,
-                "ritardo_giorni": delay,
-                "numero_picchi": len(combined_df)
-            }]
-            summary_df = pd.DataFrame(summary_combinations)
-
-            # Salvo il riepilogo per il delay corrente
-            summary_output_file = os.path.join(output_path, f"Riepilogo_combinazioni_percentili_delay_{delay}.csv")
-            summary_df.to_csv(summary_output_file, index=False)
-
-            print(f"Riepilogo salvato per il delay {delay}: {summary_output_file}")
+print("\n" + "=" * 60)
+print("ELABORAZIONE COMBINATA COMPLETATA!")
+print(f"Riepilogo globale salvato in: {summary_output_file}")
+print("=" * 60)
