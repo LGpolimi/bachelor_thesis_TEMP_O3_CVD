@@ -1,51 +1,42 @@
 '''
-diverse operazioni:
-- pre elaborazione colonna time (se serve)
-- unione dei dati CAMS ozono e temperatura
-    sulla stessa riga ho le informazioni su data, id_cella, temperatura, ozono
-- eseguo operazione di eliminazione/attenuazione degli outliers
-- effettuo operazione di normalizzazione e somma dei dati
-- aggiungo una colonna con il dato normalizzato per ogni cella e per ogni data
-- valuto i grafici
-'''
+Operazioni eseguite dallo script:
 
+- lettura dei dataset CAMS di temperatura e ozono;
+- conversione della colonna DATA in formato datetime;
+- unione dei due dataset sulla base della data e della cella geografica;
+- attenuazione dei valori estremi (outlier) mediante clipping;
+- normalizzazione delle variabili tramite Min-Max Scaling;
+- calcolo di un indice sintetico come somma delle variabili normalizzate;
+- esportazione del dataset finale;
+- produzione dei grafici temporali delle variabili normalizzate.
+'''
+import sys
+
+print(sys.executable)
+print(sys.version)
 import os
 import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.preprocessing import MinMaxScaler
 
 #percorsi dei file di input/output
-input_ozono = r"C:\Users\bruno\OneDrive\Desktop\dati_elaborati\dati_CAMS_griglie\dati_ozono_griglie.csv"
-input_temperature = r"C:\Users\bruno\OneDrive\Desktop\dati_elaborati\dati_CAMS_griglie\dati_temperatura_griglie.csv"
-output_path = r"C:\Users\bruno\OneDrive\Desktop\dati_elaborati\dati_CAMS_uniti_normalizzati"
+input_ozono = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/01.CAMS adattati alla griglia/output_ozono.csv"
+input_temperature = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/01.CAMS adattati alla griglia/output_temperatura.csv"
+output_path = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/02.CAMS uniti"
 
-#funzione per pre-elaborazione della colonna 'time'
-'''anche se i dati erano già stati salvati in formato datetime questi venivano gestiti scorrettamente dal codice
-    - venivano letti in formato errato '1970-01-01 00:00:00.020150101' 
-    - estraggo solo gli ultimi 8 caratteri
-    - li converto successivamente in formato datetime
-'''
+# Funzione per la conversione della colonna DATA in formato datetime.
+# Eventuali valori non validi vengono convertiti in NaT e rimossi.
 
-def preprocess_time_column(df, time_column='time'):
-    #estrazione degli ultimi 8 caratteri per ottenere la data in formato 'yyyyMMdd'
-    df[time_column] = df[time_column].astype(str).str[-8:]
+def preprocess_time_column(df, time_column="DATA"):
+    df = df.copy()
 
-    #converto dei dati estratti in formato datetime
-    try:
-        df[time_column] = pd.to_datetime(df[time_column], format='%Y%m%d', errors='coerce')
-    except Exception as e:
-        print(f"Errore nella conversione della colonna {time_column}: {e}")
-        return df
+    df[time_column] = pd.to_datetime(
+        df[time_column],
+        errors="coerce"
+    )
 
-    #identifico valori non validi
-    invalid_dates = df[df[time_column].isna()]
-    if not invalid_dates.empty:
-        print(f"Date non valide trovate: {len(invalid_dates)}")
-        print(invalid_dates.head())
-
-    #rimuovo le date non valide
     df = df.dropna(subset=[time_column])
-    print(f"Time column preprocessed. Head of dataframe:\n{df.head()}")
+
     return df
 
 #leggo i dati
@@ -53,55 +44,81 @@ ozono_data = pd.read_csv(input_ozono)
 temperature_data = pd.read_csv(input_temperature)
 
 #pre-elaborazione della colonna 'time'
-ozono_data = preprocess_time_column(ozono_data, time_column='time')
-temperature_data = preprocess_time_column(temperature_data, time_column='time')
+ozono_data = preprocess_time_column(
+    ozono_data,
+    time_column="DATA"
+)
+temperature_data = preprocess_time_column(
+    temperature_data,
+    time_column="DATA"
+)
 
-#rinomino la colonna 'mean_value' per distinguere i dataset dopo l'unione
-ozono_data = ozono_data.rename(columns={'mean_value': 'ozono'})
-temperature_data = temperature_data.rename(columns={'mean_value': 'temperatura'})
+ozono_data = ozono_data.rename(
+    columns={"mean_pollution": "ozono"}
+)
 
-#unione dei dati su 'time' e 'LMB3A_IDcu'
+temperature_data = temperature_data.rename(
+    columns={"mean_t2m": "temperatura"}
+)
+
+# Unione dei dataset di ozono e temperatura.
+# Il merge viene effettuato sulla data e sull'identificativo della cella geografica.
 merged_data = pd.merge(
-    ozono_data[['LMB3A_IDcu', 'time', 'ozono', 'latitude', 'longitude']],
-    temperature_data[['LMB3A_IDcu', 'time', 'temperatura']],
-    on=['LMB3A_IDcu', 'time'],
+    ozono_data[['LMB3A_IDcu', 'DATA', 'ozono', 'latitude', 'longitude']],
+    temperature_data[['LMB3A_IDcu', 'DATA', 'temperatura']],
+    on=['LMB3A_IDcu', 'DATA'],
     how='inner'
 )
 
-#gestione degli outliers
-def remove_outliers(df, columns):
-    for col in columns:
-        q1 = df[col].quantile(0.25)
-        q3 = df[col].quantile(0.75)
-        iqr = q3 - q1
-        lower_bound = q1 - 1.5 * iqr
-        upper_bound = q3 + 1.5 * iqr
-        df = df[(df[col] >= lower_bound) & (df[col] <= upper_bound)]
-    print(f"Outliers removed for columns {columns}.")
-    return df
+for col in ["ozono", "temperatura"]:
 
-merged_data = remove_outliers(merged_data, ['ozono', 'temperatura'])
+    q_inf = merged_data[col].quantile(0.005)
+    q_sup = merged_data[col].quantile(0.995)
 
-#normalizzazione dei dati
+    merged_data[col] = merged_data[col].clip(
+        lower=q_inf,
+        upper=q_sup
+    )
+
+# Attenuazione dei valori estremi senza eliminare osservazioni.
+# I valori oltre i percentili 0.5% e 99.5% vengono limitati
+# per preservare la continuità temporale del dataset.
+print("Outliers attenuati con clipping.")
+
+# Normalizzazione delle variabili nell'intervallo [0,1]
+# mediante Min-Max Scaling.
 scaler = MinMaxScaler()
 merged_data[['ozono_normalized', 'temperatura_normalized']] = scaler.fit_transform(merged_data[['ozono', 'temperatura']])
 
-#aggiunta di colonna normalizzata e calcolo della somma
+# Calcolo di un indice sintetico ottenuto come somma
+# delle due variabili normalizzate.
 merged_data['sum_normalized'] = merged_data['ozono_normalized'] + merged_data['temperatura_normalized']
 
-# Esportazione dei dati
+# Esportazione del dataset finale normalizzato.
 os.makedirs(output_path, exist_ok=True)
 output_file = os.path.join(output_path, 'dati_uniti_normalizzati.csv')
 merged_data.to_csv(output_file, index=False)
 
 print(f"File esportato con successo in: {output_file}")
 
-#funzione per la creazione e il salvataggio dei grafici di prova
+# Funzione per la generazione dei grafici temporali.
+# Per ogni data viene rappresentata la media regionale
+# calcolata su tutte le celle della griglia.
 def save_plot(df, x_col, y_col, title, output_folder, filename):
+    df_media = (
+        df.groupby(x_col)[y_col]
+        .mean()
+        .reset_index()
+    )
     plt.figure(figsize=(10, 6))
-    plt.plot(df[x_col], df[y_col], label=y_col, color='blue')
-    plt.xlabel(x_col)
-    plt.ylabel('Values')
+    plt.plot(
+        df_media[x_col],
+        df_media[y_col],
+        label=y_col,
+        color="blue"
+    )
+    plt.xlabel("Data")
+    plt.ylabel("Valore normalizzato")
     plt.title(title)
     plt.legend()
     plt.grid()
@@ -111,5 +128,5 @@ def save_plot(df, x_col, y_col, title, output_folder, filename):
     plt.close()
 
 #salvo i grafici separati per ozono e temperatura
-save_plot(merged_data, 'time', 'ozono_normalized', 'Normalized Ozone Over Time', output_path, 'ozono_normalized_plot.png')
-save_plot(merged_data, 'time', 'temperatura_normalized', 'Normalized Temperature Over Time', output_path, 'temperatura_normalized_plot.png')
+save_plot(merged_data, 'DATA', 'ozono_normalized', 'Normalized Ozone Over Time', output_path, 'ozono_normalized_plot.png')
+save_plot(merged_data, 'DATA', 'temperatura_normalized', 'Normalized Temperature Over Time', output_path, 'temperatura_normalized_plot.png')
