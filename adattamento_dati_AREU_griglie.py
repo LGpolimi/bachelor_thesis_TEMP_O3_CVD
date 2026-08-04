@@ -3,9 +3,10 @@ import geopandas as gpd
 import os
 
 #percorsi dei dati in input e output
-input_dati = r"C:\\Users\\bruno\\OneDrive\\Desktop\\dati_elaborati\\dati_definitivi\\dati_AREU.csv"
-input_griglia = r"C:\\Users\\bruno\\OneDrive\\Desktop\\Dati grezzi\\4. GriglieGeografiche\\LMB3A.shp"
-output_path = r"C:\\Users\\bruno\\OneDrive\\Desktop\\dati_elaborati\\dati_adattati_griglie"
+input_dati = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/00.AREU/dati_AREU_elaborati.csv"
+input_griglia = "/Users/lucavergani/Library/CloudStorage/OneDrive-Raccoltecondivise-PolitecnicodiMilano/Lorenzo Gianquintieri - 2425 - Analisi Epidemiologica/Dati/GriglieGeografiche/LMB3A.shp"
+output_path = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/01.AREU adattati alla grigllia"
+os.makedirs(output_path, exist_ok=True)
 
 #Leggo il dataset AREU
 data = pd.read_csv(input_dati)
@@ -13,6 +14,7 @@ data = pd.read_csv(input_dati)
 #convertire la colonna DATA in formato datetime
 if 'DATA' in data.columns:
     data['DATA'] = pd.to_datetime(data['DATA'], errors='coerce')  # Converte e gestisce eventuali errori
+    data = data.dropna(subset=["DATA", "LAT", "LONG"])
 else:
     raise ValueError("La colonna 'DATA' non è presente nel dataset.")
 
@@ -33,13 +35,21 @@ data_gdf = gpd.GeoDataFrame(
 
 #leggo la griglia geografica
 grids = gpd.read_file(input_griglia)
+print(grids.columns)
+print(grids.head())
 
-if grids.crs != data_gdf.crs:
-    grids = grids.to_crs(data_gdf.crs)
+data_gdf = data_gdf.to_crs(grids.crs)
 
-#aggiungo un identificativo univoco alla griglia (se non presente)
-if 'id_cella' not in grids.columns:
-    grids['id_cella'] = grids.index
+# ============================================================
+# IDENTIFICATIVO DELLE CELLE DELLA GRIGLIA
+#
+# Utilizziamo l'identificativo originale della griglia
+# geografica (LMB3A_IDcu) come chiave univoca per le
+# successive operazioni di aggregazione e merge.
+# ============================================================
+
+if "id_cella" not in grids.columns:
+    grids["id_cella"] = grids["LMB3A_IDcu"]
 
 #Unisco i dati con la griglia
 #associa ogni punto a una cella della griglia utilizzando un spatial join
@@ -55,6 +65,39 @@ result = (
         'casi': 'sum'  # Somma i casi
     })
     .reset_index()
+)
+
+# ============================================================
+# CREAZIONE DEL CALENDARIO COMPLETO
+# ============================================================
+
+tutte_le_date = pd.date_range(
+    start=result["DATA"].min(),
+    end=result["DATA"].max(),
+    freq="D"
+)
+
+tutte_le_celle = grids["id_cella"].unique()
+
+indice_completo = pd.MultiIndex.from_product(
+    [tutte_le_date, tutte_le_celle],
+    names=["DATA", "id_cella"]
+)
+
+# trasformo il MultiIndex in DataFrame
+df_completo = indice_completo.to_frame(index=False)
+
+# unisco il calendario completo con i casi osservati
+result = df_completo.merge(
+    result,
+    on=["DATA","id_cella"],
+    how="left"
+)
+# i giorni senza casi diventano esplicitamente 0
+result["casi"] = (
+    result["casi"]
+    .fillna(0)
+    .astype(int)
 )
 
 #unisco il risultato con la geometria della griglia per ottenere geometrie per cella
