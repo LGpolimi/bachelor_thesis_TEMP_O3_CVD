@@ -1,6 +1,5 @@
 import geopandas as gpd
 import pandas as pd
-from shapely.geometry import Point
 import os
 
 def processa_dati(input_csv, input_griglia, output_path, output_name, colonna_valore, colonna_tempo):
@@ -25,6 +24,14 @@ def processa_dati(input_csv, input_griglia, output_path, output_name, colonna_va
 
     #carico il file CSV contenente i dati puntuali
     dati = pd.read_csv(input_csv)
+    dati = dati.dropna(
+        subset=[
+            "latitude",
+            "longitude",
+            colonna_tempo,
+            colonna_valore
+        ]
+    )
 
     #verifico che il file CSV contenga colonne 'latitude', 'longitude', e `colonna_tempo`
     if 'latitude' not in dati.columns or 'longitude' not in dati.columns:
@@ -32,21 +39,26 @@ def processa_dati(input_csv, input_griglia, output_path, output_name, colonna_va
     if colonna_tempo not in dati.columns:
         raise ValueError(f"Il CSV deve contenere una colonna '{colonna_tempo}' che rappresenti il tempo.")
 
+    dati[colonna_tempo] = pd.to_datetime(
+        dati[colonna_tempo],
+        errors="coerce"
+    )
+    dati["DATA"] = dati[colonna_tempo].dt.floor("D")
     print(f"Primi valori nella colonna '{colonna_tempo}':\n{dati[colonna_tempo].head()}")
 
     #converto il CSV in GeoDataFrame
-    geometry = [Point(xy) for xy in zip(dati['longitude'], dati['latitude'])]
-    gdf_dati = gpd.GeoDataFrame(dati, geometry=geometry)
-
-    #imposto il sistema di riferimento (WGS84, EPSG:4326)
-    gdf_dati.set_crs(epsg=4326, inplace=True)
+    geometry = gpd.points_from_xy(
+        dati["longitude"],
+        dati["latitude"]
+    )
+    gdf_dati = gpd.GeoDataFrame(dati, geometry=geometry, crs="EPSG:4326")
 
     #riproglietto i dati puntuali sulla griglia
     if gdf_dati.crs != griglia.crs:
         gdf_dati = gdf_dati.to_crs(griglia.crs)
 
     #associo ogni punto alla cella della griglia
-    dati_uniti = gpd.sjoin(griglia, gdf_dati, how="inner", predicate="intersects")
+    dati_uniti = gpd.sjoin(gdf_dati, griglia, how="inner", predicate="within")
 
     #verifico che l'unione spaziale abbia prodotto dati
     if dati_uniti.empty:
@@ -58,10 +70,10 @@ def processa_dati(input_csv, input_griglia, output_path, output_name, colonna_va
 
     #raggruppo i dati per cella geografica e giorno, calcolando la media giornaliera
     statistiche = (
-        dati_uniti.groupby(["LMB3A_IDcu", colonna_tempo])[colonna_valore]
+        dati_uniti.groupby(["LMB3A_IDcu", "DATA"])[colonna_valore]
         .mean()
         .reset_index()
-        .rename(columns={colonna_valore: "mean_value"})
+        .rename(columns={colonna_valore: f"mean_{colonna_valore}"})
     )
 
     #controllo i risultati del raggruppamento
@@ -80,23 +92,40 @@ def processa_dati(input_csv, input_griglia, output_path, output_name, colonna_va
     #salvo i risultati come CSV, shapefile e GeoJSON
     output_csv = os.path.join(output_path, f"{output_name}.csv")
     output_shp = os.path.join(output_path, f"{output_name}.shp")
-    output_geojson = os.path.join(output_path, f"{output_name}.geojson")
 
     risultati.to_csv(output_csv, index=False)
 
-    #converto risultati in GeoDataFrame per salvataggio shapefile e GeoJSON
-    risultati_gdf = griglia.merge(risultati, on="LMB3A_IDcu", how="left")
-    risultati_gdf.to_file(output_shp)
-    risultati_gdf.to_file(output_geojson, driver="GeoJSON")
+    media_periodo = (
+        risultati
+        .groupby("LMB3A_IDcu")[f"mean_{colonna_valore}"]
+        .mean()
+        .reset_index()
+    )
 
-    print(f"Elaborazione completata per {output_name}. File salvati in:\n- {output_csv}\n- {output_shp}\n- {output_geojson}")
+    griglia_output = griglia.merge(
+        media_periodo,
+        on="LMB3A_IDcu",
+        how="left"
+    )
 
+    griglia_output.to_file(output_shp)
+
+    print(f"Elaborazione completata per {output_name}. File salvati in:\n- {output_csv}\n- {output_shp}")
+
+    print(f"Numero punti: {len(gdf_dati)}")
+    print(f"Celle griglia: {len(griglia)}")
+    print(f"Punti associati: {len(dati_uniti)}")
+    print(risultati.head())
+    print()
+    print("Numero righe finali:", len(risultati))
+    print(risultati.describe(include="all"))
 
 #percorsi cartelle/file CSV
-input_temperature = r"C:\Users\bruno\OneDrive\Desktop\dati_elaborati\dati_definitivi\dati_CAMS_temperatura.csv"
-input_ozono = r"C:\Users\bruno\OneDrive\Desktop\dati_elaborati\dati_definitivi\dati_CAMS_ozono.csv"
-input_griglia = r"C:\Users\bruno\OneDrive\Desktop\Dati grezzi\4. GriglieGeografiche\LMB3A.shp"
-output_path = r"C:\Users\bruno\OneDrive\Desktop\dati_elaborati\dati_CAMS_griglie"
+input_temperature = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/00.Temperature/dati_CAMS_temperatura_filtrato.csv"
+input_ozono = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/00.Ozono/dati_CAMS_ozono.csv"
+input_griglia = "/Users/lucavergani/Library/CloudStorage/OneDrive-Raccoltecondivise-PolitecnicodiMilano/Lorenzo Gianquintieri - 2425 - Analisi Epidemiologica/Dati/GriglieGeografiche/LMB3A.shp"
+output_path = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/01.CAMS adattati alla griglia"
+os.makedirs(output_path, exist_ok=True)
 
 processa_dati(input_temperature, input_griglia, output_path, "output_temperatura", colonna_valore="t2m", colonna_tempo="time")
 
