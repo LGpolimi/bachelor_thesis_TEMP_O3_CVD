@@ -1,7 +1,24 @@
+# ==============================================================================
+# PROGETTO DI TESI
+#
+# Analisi della relazione tra temperatura, concentrazione di ozono
+# ed emergenze cardiovascolari in Lombardia.
+#
+# FASE 1
+# Download, filtro e preparazione dei dati sanitari AREU.
+#
+# INPUT:
+#   - File .tab forniti da AREU
+#
+# OUTPUT:
+#   - dati_AREU_elaborati.csv
+#
+# ==============================================================================
+
 import os
 import pandas as pd
 
-# "mappa" dei mesi abbreviati al loro valore numerico
+# Mappa dei mesi abbreviati al loro valore numerico
 mesi_map = {
     'GEN': '01', 'FEB': '02', 'MAR': '03', 'APR': '04', 'MAG': '05', 'GIU': '06',
     'LUG': '07', 'AGO': '08', 'SET': '09', 'OTT': '10', 'NOV': '11', 'DIC': '12',
@@ -9,81 +26,194 @@ mesi_map = {
     'JUL': '07', 'AUG': '08', 'SEP': '09', 'OCT': '10', 'NOV': '11', 'DEC': '12'
 }
 
+# =================================================================================
+# LETTURA DEI FILE AREU
+#
+# Tutti i file .tab presenti nella cartella vengono letti
+# automaticamente. Ogni file rappresenta un anno di osservazione.
+# =================================================================================
+
 # Definisco la cartella da cui prendere i dataframe e la cartella in cui salvare il df finale
-input_path = r"C:\\Users\\bruno\\OneDrive\\Desktop\\Dati grezzi\\1. AREU"
-output_path = r"C:\\Users\\bruno\\OneDrive\\Desktop\\dati_elaborati\\dati_AREU_filtrati_provvisori"
+input_path = "/Users/lucavergani/Library/CloudStorage/OneDrive-Raccoltecondivise-PolitecnicodiMilano/Lorenzo Gianquintieri - 2425 - Analisi Epidemiologica/Dati/AREU"
+output_path = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/00.AREU"
+
+# ============================================================
+# ANNI DA ESCLUDERE DALL'ANALISI
+#
+# Gli anni 2020, 2021 e 2022 vengono esclusi poiché
+# influenzati dalla pandemia COVID-19.
+# ============================================================
+
+anni_da_escludere = {"2020", "2021", "2022"}
 
 # Indico le colonne di interesse
 columns_to_keep = [
     'SOREU', 'AAT', 'ZONA', 'COMUNE', 'PROV', 'ID_PZ', 'ID_SOCC',
     'DATA', 'ORA', 'MOTIVO', 'MOTIVO_DTL', 'GEN', 'ETA', 'ESITO_PZ',
     'LUOGO', 'LONG', 'LAT', 'DT_NUE', 'DT_118', 'INVIO_MSA1',
-    'INVIO_MSA2', 'ASSISTENZA_MAX', 'CD_TRA']
+    'INVIO_MSA2', 'ASSISTENZA_MAX', 'CD_TRA'
+]
+
+# ================================================================================
+# FILTRO DELLE PATOLOGIE
+#
+# Vengono mantenute esclusivamente le richieste di soccorso
+# riconducibili a patologie cardiocircolatorie o respiratorie,
+# coerentemente con gli obiettivi dello studio.
+# ================================================================================
 
 # Indico le parole chiave da cercare nella colonna 'MOTIVO_DTL'
 keywords = ['CARDIOCIRCOLATORIA', 'RESPIRATORIA']
-
 dataframes = []
 
-# Ciclo for per trovare i file nella cartella fornita in input
-for file_name in os.listdir(input_path):
-    if file_name.endswith('.tab'):
-        file_path = os.path.join(input_path, file_name)
+# ============================================================
+# LETTURA DEI FILE AREU
+#
+# Vengono letti tutti i file .tab presenti nella cartella,
+# ad eccezione degli anni esclusi.
+# ============================================================
 
-        df = pd.read_csv(file_path, low_memory=False, encoding='ISO-8859-1', on_bad_lines='skip', sep='\t')
+for file_name in sorted(os.listdir(input_path)):
 
-        # Applico filtro sulla colonna 'MOTIVO_DTL'
-        if 'MOTIVO_DTL' in df.columns:
-            # Rimuove spazi extra e converte in minuscolo
-            df['MOTIVO_DTL'] = df['MOTIVO_DTL'].str.strip().str.lower()
+    # Considera solamente i file .tab
+    if not file_name.endswith(".tab"):
+        continue
 
-            # Filtro le righe che contengono le parole chiave
-            df = df[df['MOTIVO_DTL'].apply(lambda x: any(keyword.lower() in str(x) for keyword in keywords))]
+    # Estrae l'anno dal nome del file
+    anno_file = os.path.splitext(file_name)[0].split("_")[-1]
 
-        # Seleziona solo le colonne che ci servono
-        df_filtered = df[[col for col in columns_to_keep if col in df.columns]]
+    # Esclude gli anni della pandemia
+    if anno_file in anni_da_escludere:
+        print(f"⏭ Escluso: {file_name}")
+        continue
 
-        # Aggiungo il dataframe filtrato alla lista
-        dataframes.append(df_filtered)
+    print(f"✓ Elaborazione: {file_name}")
 
-# Unisco tutti i dataframe filtrati
-if dataframes:
-    final_dataframe = pd.concat(dataframes, ignore_index=True)
+    file_path = os.path.join(input_path, file_name)
 
-    if 'DATA' in final_dataframe.columns:
-        # Isolo solo la parte della data prima dei due punti
-        final_dataframe['DATA'] = final_dataframe['DATA'].str.split(':').str[0]
-
-        # Sostituisco i mesi abbreviati con il formato numerico
-        for mese, numero in mesi_map.items():
-            final_dataframe['DATA'] = final_dataframe['DATA'].str.replace(mese, numero, regex=True)
-
-        # Converto la colonna DATA in formato datetime
-        final_dataframe['DATA'] = pd.to_datetime(
-            final_dataframe['DATA'],
-            format='%d%m%Y',
-            errors='coerce'  # Ignora valori non validi e li imposta come NaT
+    df = pd.read_csv(
+        file_path,
+        low_memory=False,
+        encoding='ISO-8859-1',
+        on_bad_lines='skip',
+        sep='\t'
+    )
+    # Applico filtro sulla colonna 'MOTIVO_DTL'
+    if "MOTIVO_DTL" in df.columns:
+        # Rimuove spazi extra e converte in minuscolo
+        df["MOTIVO_DTL"] = (
+            df["MOTIVO_DTL"]
+            .astype(str)
+            .str.strip()
+            .str.lower()
         )
 
-    # Elimina righe duplicate per lo stesso paziente nello stesso giorno
-    if 'ID_PZ' in final_dataframe.columns and 'DATA' in final_dataframe.columns:
-        final_dataframe = final_dataframe.drop_duplicates(subset=['ID_PZ', 'DATA'])
+        # Filtro le righe che contengono le parole chiave
+        df = df[
+            df["MOTIVO_DTL"].apply(
+                lambda x: any(k.lower() in x for k in keywords)
+            )
+        ]
 
-    #Riempie i valori mancanti nella colonna 'ETA' con la media delle età
-    if 'ETA' in final_dataframe.columns:
+        # Seleziono solo le colonne necessarie
+        df = df[[c for c in columns_to_keep if c in df.columns]]
+
+        # Aggiungo il dataframe filtrato alla lista
+        dataframes.append(df)
+
+# Unione dei dataframe filtrati
+if dataframes:
+
+    final_dataframe = pd.concat(dataframes, ignore_index=True)
+
+    if "DATA" in final_dataframe.columns:
+        # Isolo solo la parte della data prima dei due punti
+        final_dataframe["DATA"] = (
+            final_dataframe["DATA"]
+            .astype(str)
+            .str.upper()
+            .str.split(":")
+            .str[0]
+        )
+        print("\nPrime 10 date originali:")
+        print(final_dataframe["DATA"].head(10))
+        # Sostituisco i mesi abbreviati con il formato numerico
+        for mese, numero in mesi_map.items():
+
+            final_dataframe["DATA"] = final_dataframe["DATA"].str.replace(
+                mese,
+                numero,
+                regex=True
+            )
+        # Converto la colonna DATA in formato datetime
+        final_dataframe["DATA"] = pd.to_datetime(
+            final_dataframe["DATA"],
+            format="%d%m%Y",
+            errors="coerce"   # Ignora valori non validi e li imposta come NaT
+        )
+        print(f"Date non convertite (NaT): {final_dataframe['DATA'].isna().sum()}")
+
+    # =========================================================================
+    # ELIMINAZIONE DEI DUPLICATI
+    #
+    # Se lo stesso paziente effettua più chiamate nella stessa giornata,
+    # tali richieste vengono considerate un unico episodio clinico,
+    # evitando di sovrastimare il numero di emergenze.
+    # =========================================================================
+    print(f"ID_PZ mancanti: {final_dataframe['ID_PZ'].isna().sum()}")
+    if {"ID_PZ", "DATA"}.issubset(final_dataframe.columns):
+
+        final_dataframe = final_dataframe.drop_duplicates(
+            subset=["ID_PZ", "DATA"]
+        )
+
+    # ========================================================================
+    # IMPUTAZIONE ETÀ
+    #
+    # Riempie i valori mancanti nella colonna 'ETA' con la media delle età
+    # ========================================================================
+
+    if "ETA" in final_dataframe.columns:
         # Converte la colonna ETA in numerico per calcolare la media
-        final_dataframe['ETA'] = pd.to_numeric(final_dataframe['ETA'], errors='coerce')
-        media_eta = final_dataframe['ETA'].mean(skipna=True)
-        final_dataframe['ETA'] = final_dataframe['ETA'].fillna(media_eta)
-        print(media_eta)
+        final_dataframe["ETA"] = pd.to_numeric(
+            final_dataframe["ETA"],
+            errors="coerce"
+        )
+        mediana_eta = final_dataframe["ETA"].median(skipna=True)
+        final_dataframe["ETA"] = final_dataframe["ETA"].fillna(mediana_eta)
+        print(f"Età mediana utilizzata per imputazione: {mediana_eta:.2f}")
 
-    #Salvo il dataframe finale in formato .csv nella cartella di output
-    final_output_path = os.path.join(output_path, 'dati_uniti.csv')
+    # ===========================
+    # CONTROLLI DI QUALITÀ
+    # ===========================
+
+    print("\n========== CONTROLLO DATI ==========")
+    print(f"Numero totale record: {len(final_dataframe)}")
+
+    if "DATA" in final_dataframe.columns:
+        print(f"Prima data: {final_dataframe['DATA'].min()}")
+        print(f"Ultima data: {final_dataframe['DATA'].max()}")
+        print("\nStatistiche interventi giornalieri:")
+        print(final_dataframe.groupby("DATA").size().describe())
+
+    if "ID_PZ" in final_dataframe.columns:
+        print(f"\nPazienti unici: {final_dataframe['ID_PZ'].nunique()}")
+
+    if "MOTIVO_DTL" in final_dataframe.columns:
+        print("\nDistribuzione motivi:")
+        print(final_dataframe["MOTIVO_DTL"].value_counts())
+
+    # ==========================================================================
+    # SALVATAGGIO
+    #
+    # Salvo il dataframe finale in formato .csv nella cartella di output
+    # ==========================================================================
+
+    os.makedirs(output_path, exist_ok=True)
+    final_output_path = os.path.join(output_path, "dati_AREU_elaborati.csv")
     final_dataframe.to_csv(final_output_path, index=False)
+    print(f"\nFile salvato in:\n{final_output_path}")
 
-    #Visualizzo alcune informazioni sul dataframe finale
-    print("Shape del dataframe unito:", final_dataframe.shape)
-    print("Prime righe del dataframe unito:")
-    print(final_dataframe[['DATA']].head())
 else:
+
     print("Nessuna riga trovata con i criteri specificati.")
