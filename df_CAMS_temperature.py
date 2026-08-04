@@ -2,47 +2,102 @@ import os
 import pandas as pd
 
 #percorso della cartella contenente i dataframe da combinare
-input_folder = r"C:\Users\bruno\OneDrive\Desktop\CAMS_Temperature"
+input_folder = "/Users/lucavergani/Library/CloudStorage/OneDrive-Raccoltecondivise-PolitecnicodiMilano/Lorenzo Gianquintieri - 2425 - Analisi Epidemiologica/Dati/CAMS_Temperature"
 
 #percorso della cartella di output
-output_folder = r"C:\Users\bruno\OneDrive\Desktop\dati_elaborati\dati_CAMS_temperatura"
-output_combined_file = os.path.join(output_folder, "combined_temperature_data.csv")
+output_folder = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/00.Temperature"
 output_filtered_file = os.path.join(output_folder, "dati_CAMS_temperatura_filtrato.csv")
 
-#elenco di tutti i file .csv nella cartella
-csv_files = [f for f in os.listdir(input_folder) if f.endswith('.csv')]
-if not csv_files:
-    raise FileNotFoundError(f"Nessun file .csv trovato nella cartella: {input_folder}")
+# ============================================================
+# ANNI DA ESCLUDERE DALL'ANALISI
+#
+# Gli anni 2020, 2021 e 2022 vengono esclusi poiché
+# influenzati dalla pandemia COVID-19.
+# ============================================================
+
+anni_da_escludere = {2020, 2021, 2022}
+
+# elenco di tutti i file .nc nella cartella
+nc_files = [f for f in os.listdir(input_folder) if f.endswith(".nc")]
 
 #creo la cartella di output se non esiste
 os.makedirs(output_folder, exist_ok=True)
 
 df_list = []
 
-#leggo ogni file .csv e aggiungilo alla lista
-for csv_file in csv_files:
-    csv_file_path = os.path.join(input_folder, csv_file)
-    print(f"Leggendo il file: {csv_file_path}")
-    try:
-        df = pd.read_csv(csv_file_path)
-        df_list.append(df)
-    except Exception as e:
-        print(f"Errore durante la lettura del file {csv_file_path}: {e}")
+import xarray as xr
 
-#unisco tutti i DataFrame
+for file in nc_files:
+    file_path = os.path.join(input_folder, file)
+
+    ds = xr.open_dataset(file_path)
+
+    # conversione in DataFrame
+    df = ds.to_dataframe().reset_index()
+
+    # stampa di controllo solo per il primo file
+    if len(df_list) == 0:
+        print("\n========== CONTROLLO TEMPERATURA ==========")
+        print(df["t2m"].head())
+        print(df["t2m"].describe())
+
+    # conversione della data
+    df["time"] = pd.to_datetime(
+        df["time"].astype(str),
+        format="%Y%m%d"
+    )
+
+    # esclusione degli anni COVID
+    df = df[
+        ~df["time"].dt.year.isin(anni_da_escludere)
+    ]
+
+    # ordinamento
+    df = df.sort_values(
+        by=["latitude", "longitude", "time"]
+    )
+
+    # manteniamo solo le colonne utili
+    df = df[
+        ["latitude", "longitude", "time", "t2m"]
+    ]
+
+    df_list.append(df)
+
+# ============================================================
+# UNIONE DEI DATAFRAME
+# ============================================================
+
 final_df = pd.concat(df_list, ignore_index=True)
 
-#salvo il nuovo df
-final_df.to_csv(output_combined_file, index=False)
-print(f"File combinato salvato con successo in: {output_combined_file}")
+# ============================================================
+# ELIMINAZIONE DI EVENTUALI DUPLICATI
+# ============================================================
 
-#filtro le colonne che mi servono
-columns_to_keep = ['latitude', 'longitude', 'time', 't2m']
-try:
-    df_filtered = final_df[columns_to_keep]
+final_df = final_df.drop_duplicates(
+    subset=["latitude", "longitude", "time"]
+)
 
-    #salvo il file filtrato
-    df_filtered.to_csv(output_filtered_file, index=False)
-    print(f"File filtrato salvato con successo in: {output_filtered_file}")
-except KeyError as e:
-    print(f"Errore: alcune colonne specificate non esistono nel file combinato. Dettagli: {e}")
+# ============================================================
+# CONTROLLI DI QUALITÀ
+# ============================================================
+
+print("\n========== CONTROLLO DATI ==========")
+
+print(f"Numero totale record: {len(final_df)}")
+print(f"Prima data: {final_df['time'].min()}")
+print(f"Ultima data: {final_df['time'].max()}")
+
+print("\nAnni presenti:")
+print(sorted(final_df["time"].dt.year.unique()))
+
+print("\nStatistiche temperatura:")
+print(final_df["t2m"].describe())
+
+# ============================================================
+# SALVATAGGIO
+# ============================================================
+
+final_df.to_csv(output_filtered_file, index=False)
+
+print(f"\nFile filtrato salvato con successo in: {output_filtered_file}")
