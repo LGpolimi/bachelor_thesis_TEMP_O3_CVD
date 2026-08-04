@@ -115,7 +115,7 @@ for delay in delays:
         )
         df_delay_final.to_csv(delay_output_file, index=False)
         print(
-            f"   ✅ Salvato file combinazioni delay {delay}: {len(df_delay_final)} righe totali."
+            f"   Salvato file combinazioni delay {delay}: {len(df_delay_final)} righe totali."
         )
 
 # 5. Salvataggio del file di riepilogo generale di tutti i delay e percentili
