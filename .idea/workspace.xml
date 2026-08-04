@@ -4,9 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="305d609d-f559-45db-8339-230bc9276f6f" name="Changes" comment="Normalizzazione_dati_CAMS.py">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-    </list>
+    <list default="true" id="305d609d-f559-45db-8339-230bc9276f6f" name="Changes" comment="Odds_ratio.py" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -372,7 +370,15 @@
       <option name="project" value="LOCAL" />
       <updated>1785830060958</updated>
     </task>
-    <option name="localTasksCounter" value="15" />
+    <task id="LOCAL-00015" summary="Odds_ratio.py">
+      <option name="closed" value="true" />
+      <created>1785830222733</created>
+      <option name="number" value="00015" />
+      <option name="presentableId" value="LOCAL-00015" />
+      <option name="project" value="LOCAL" />
+      <updated>1785830222733</updated>
+    </task>
+    <option name="localTasksCounter" value="16" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -413,7 +419,8 @@
     <MESSAGE value="Dati_AREU.py" />
     <MESSAGE value="Dati_CAMS_temperature.py" />
     <MESSAGE value="Normalizzazione_dati_CAMS.py" />
-    <option name="LAST_COMMIT_MESSAGE" value="Normalizzazione_dati_CAMS.py" />
+    <MESSAGE value="Odds_ratio.py" />
+    <option name="LAST_COMMIT_MESSAGE" value="Odds_ratio.py" />
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/progetto_info_def$scratch.coverage" NAME="scratch Coverage Results" MODIFIED="1731686308768" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$APPLICATION_CONFIG_DIR$/scratches" />
