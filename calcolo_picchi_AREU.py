@@ -73,7 +73,6 @@ for p in percentili:
         plt.savefig(nome_file)
         plt.close()
 
-
     # Unisco i dati dei picchi di tutte le zone in un unico DataFrame
     picchi_locali = pd.concat(picchi_locali, ignore_index=True)
     picchi_locali["percentile"] = p
