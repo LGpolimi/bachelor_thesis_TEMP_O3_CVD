@@ -11,29 +11,29 @@ os.makedirs(output_path, exist_ok=True)
 #Leggo il dataset AREU
 data = pd.read_csv(input_dati)
 
-#convertire la colonna DATA in formato datetime
+#Convertire la colonna DATA in formato datetime
 if 'DATA' in data.columns:
     data['DATA'] = pd.to_datetime(data['DATA'], errors='coerce')  # Converte e gestisce eventuali errori
     data = data.dropna(subset=["DATA", "LAT", "LONG"])
 else:
     raise ValueError("La colonna 'DATA' non è presente nel dataset.")
 
-#verifico se ci sono valori non convertiti (NaT)
+#Verifico se ci sono valori non convertiti (NaT)
 if data['DATA'].isnull().sum() > 0:
     print("Attenzione: alcuni valori in 'DATA' non sono validi datetime e saranno ignorati.")
 
-#creo un GeoDataFrame da LAT e LONG
+#Creo un GeoDataFrame da LAT e LONG
 if 'LAT' not in data.columns or 'LONG' not in data.columns:
     raise ValueError("Il dataset deve contenere le colonne 'LAT' e 'LONG'.")
 
-#creo geometrie dai campi LAT e LONG
+#Creo geometrie dai campi LAT e LONG
 data_gdf = gpd.GeoDataFrame(
     data,
     geometry=gpd.points_from_xy(data['LONG'], data['LAT']),
     crs="EPSG:4326"  # Sistema di riferimento spaziale WGS84
 )
 
-#leggo la griglia geografica
+#Leggo la griglia geografica
 grids = gpd.read_file(input_griglia)
 print(grids.columns)
 print(grids.head())
@@ -52,13 +52,13 @@ if "id_cella" not in grids.columns:
     grids["id_cella"] = grids["LMB3A_IDcu"]
 
 #Unisco i dati con la griglia
-#associa ogni punto a una cella della griglia utilizzando un spatial join
+#Associa ogni punto a una cella della griglia utilizzando un spatial join
 data_with_grid = gpd.sjoin(data_gdf, grids, how="left", predicate="intersects")
 
-#aggiungo una colonna per contare i casi
+#Aggiungo una colonna per contare i casi
 data_with_grid['casi'] = 1
 
-#sommo i casi totali per giorno e cella
+#Sommo i casi totali per giorno e cella
 result = (
     data_with_grid.groupby(['DATA', 'id_cella'])
     .agg({
@@ -84,37 +84,37 @@ indice_completo = pd.MultiIndex.from_product(
     names=["DATA", "id_cella"]
 )
 
-# trasformo il MultiIndex in DataFrame
+# Trasformo il MultiIndex in DataFrame
 df_completo = indice_completo.to_frame(index=False)
 
-# unisco il calendario completo con i casi osservati
+# Unisco il calendario completo con i casi osservati
 result = df_completo.merge(
     result,
     on=["DATA","id_cella"],
     how="left"
 )
-# i giorni senza casi diventano esplicitamente 0
+# I giorni senza casi diventano esplicitamente 0
 result["casi"] = (
     result["casi"]
     .fillna(0)
     .astype(int)
 )
 
-#unisco il risultato con la geometria della griglia per ottenere geometrie per cella
+# Unisco il risultato con la geometria della griglia per ottenere geometrie per cella
 result = result.merge(grids[['id_cella', 'geometry']], on='id_cella', how='left')
 
 result_gdf = gpd.GeoDataFrame(result, geometry='geometry', crs=grids.crs)
 
-#forzo la colonna 'DATA' nel formato 'date' per shapefile
+#Forzo la colonna 'DATA' nel formato 'date' per shapefile
 #la conversione a 'date' (senza l'ora) per evitare l'avviso
 result_gdf['DATA'] = result_gdf['DATA'].dt.date  # Converte a solo data (senza ora)
 
-#salvo l'output come shapefile
+#Salvo l'output come shapefile
 output_shapefile = os.path.join(output_path, "dati_AREU_griglie.shp")
 result_gdf.to_file(output_shapefile)
 print(f"File shapefile salvato con successo in {output_shapefile}")
 
-#salvo anche come CSV
+#Salvo anche come CSV
 output_csv = os.path.join(output_path, "dati_AREU_griglie.csv")
 result_gdf.drop(columns='geometry').to_csv(output_csv, index=False)
 print(f"File CSV salvato con successo in {output_csv}")
