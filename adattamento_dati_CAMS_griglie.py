@@ -3,17 +3,6 @@ import pandas as pd
 import os
 
 def processa_dati(input_csv, input_griglia, output_path, output_name, colonna_valore, colonna_tempo):
-    """
-    Processa un file CSV contenente dati georeferenziati e li unisce a una griglia geografica.
-    Aggrega i dati per griglia geografica e tempo, calcolando la media giornaliera del valore specificato.
-
-    input_csv: Percorso del file dataframe .csv contenente i dati.
-    input_griglia: Percorso del file .shp della griglia geografica.
-    output_path: Percorso della cartella di output per i file salvati.
-    output_name: Nome base per i file di output (senza estensione).
-    colonna_valore: Nome della colonna nei dati da aggregare (es. 't2m' o 'pollution').
-    colonna_tempo: Nome della colonna che rappresenta il tempo (es. 'time').
-    """
 
     #carico i dati della griglia
     griglia = gpd.read_file(input_griglia)

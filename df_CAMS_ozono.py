@@ -11,7 +11,7 @@ import pandas as pd
 
 anni_da_escludere = {2020, 2021, 2022}
 
-#percorsi delle cartelle di input e output
+#Percorsi delle cartelle di input e output
 input_folder = "/Users/lucavergani/Library/CloudStorage/OneDrive-Raccoltecondivise-PolitecnicodiMilano/Lorenzo Gianquintieri - 2425 - Analisi Epidemiologica/Dati/CAMS"
 output_folder = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/00.Ozono"
 
