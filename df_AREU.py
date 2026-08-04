@@ -29,8 +29,8 @@ mesi_map = {
 # =================================================================================
 # LETTURA DEI FILE AREU
 #
-# Tutti i file .tab presenti nella cartella vengono letti
-# automaticamente. Ogni file rappresenta un anno di osservazione.
+# Tutti i file .tab presenti nella cartella vengono letti automaticamente.
+# Ogni file rappresenta un anno di osservazione.
 # =================================================================================
 
 # Definisco la cartella da cui prendere i dataframe e la cartella in cui salvare il df finale
