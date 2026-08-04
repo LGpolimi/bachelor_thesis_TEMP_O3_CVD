@@ -5,11 +5,11 @@ Calcolati su tutte le griglie a partire dal 90esimo percentile con un incremento
 import os
 import pandas as pd
 
-# 1. Percorsi dei file
+# Percorsi dei file
 input_path = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/02.CAMS uniti/dati_uniti_normalizzati.csv"
 output_dir = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/03. CAMS picchi"
 
-# Creiamo la cartella di output se non esiste
+# Creo la cartella di output se non esiste
 os.makedirs(output_dir, exist_ok=True)
 
 output_path_peaks = os.path.join(output_dir, "Picchi_CAMS_tutti_percentili.csv")
@@ -17,7 +17,7 @@ output_path_totals = os.path.join(
     output_dir, "Totali_picchi_CAMS_per_percentile.csv"
 )
 
-# 2. Caricamento dati
+# Caricamento dati
 print("Caricamento dataset CAMS...")
 data = pd.read_csv(input_path)
 
@@ -41,7 +41,7 @@ missing = [col for col in required_columns if col not in data.columns]
 if missing:
     raise ValueError(f"Mancano ancora queste colonne nel file CSV: {missing}")
 
-# 3. Calcolo dei picchi (Percentile fisso per cella, senza rolling window)
+# Calcolo dei picchi (Percentile fisso per cella, senza rolling window)
 results_list = []
 percentiles = list(range(90, 100))  # Dal 90° al 99° percentile
 
@@ -61,7 +61,7 @@ for p in percentiles:
             # Rinominiamo la colonna LMB3A_IDcu in id_cella nell'output per uniformarla ad AREU
             peaks = peaks.rename(columns={NOME_CELLA: "id_cella"})
 
-            # Manteniamo le colonne principali per le analisi successive
+            # Mantengo le colonne principali per le analisi successive
             colonne_output = [
                 COLONNA_TEMPO,
                 "id_cella",
@@ -71,14 +71,14 @@ for p in percentiles:
                 "ozono",
             ]
 
-            # Se presenti, aggiungiamo anche le coordinate geografiche
+            # Se presenti, aggiungo anche le coordinate geografiche
             for coord in ["latitude", "longitude"]:
                 if coord in peaks.columns:
                     colonne_output.append(coord)
 
             results_list.append(peaks[colonne_output])
 
-# 4. Creazione DataFrame unico e salvataggio dei file
+# Creazione DataFrame unico e salvataggio dei file
 peaks_df = pd.concat(
     results_list,
     ignore_index=True
