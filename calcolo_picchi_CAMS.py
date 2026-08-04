@@ -95,6 +95,7 @@ totals_per_percentile = (
 peaks_df.to_csv(output_path_peaks, index=False)
 totals_per_percentile.to_csv(output_path_totals, index=False)
 
+
 print("\n" + "=" * 50)
 print("ELABORAZIONE CAMS COMPLETATA CON SUCCESSO!")
 print(f"Totale picchi estratti: {len(peaks_df)}")
