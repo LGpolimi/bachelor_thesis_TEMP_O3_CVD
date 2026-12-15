@@ -40,11 +40,21 @@ output_path = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMil
 # ============================================================
 # ANNI DA ESCLUDERE DALL'ANALISI
 #
-# Gli anni 2020, 2021 e 2022 vengono esclusi poiché
+# Gli anni 2020, 2021 e 2022 vengono esclusi, poiché
 # influenzati dalla pandemia COVID-19.
 # ============================================================
 
 anni_da_escludere = {"2020", "2021", "2022"}
+
+# ================================================================================
+# FILTRO SOLO LE INFORMAZIONI DI INTERESSE
+#
+# I dati AREU sono molto dettagliati e presentano un gran numero di
+# caratteristiche, molte delle quali superflue per l'indagine condotta.
+# Per ciascuna richiesta di soccorso, vengono, quindi, mantenute
+# esclusivamente le colonne contenenti le informazioni di interesse per
+# lo studio.
+# ================================================================================
 
 # Indico le colonne di interesse
 columns_to_keep = [
