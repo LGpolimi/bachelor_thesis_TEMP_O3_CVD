@@ -4,7 +4,7 @@
 # Analisi della relazione tra temperatura, concentrazione di ozono
 # ed emergenze cardiovascolari in Lombardia.
 #
-# FASE 1
+# FASE 1: "Extract, Transform and Load (ETL)"
 # Download, filtro e preparazione dei dati sanitari AREU.
 #
 # INPUT:
@@ -170,6 +170,7 @@ if dataframes:
     # tali richieste vengono considerate un unico episodio clinico,
     # evitando di sovrastimare il numero di emergenze.
     # =========================================================================
+
     print(f"ID_PZ mancanti: {final_dataframe['ID_PZ'].isna().sum()}")
     if {"ID_PZ", "DATA"}.issubset(final_dataframe.columns):
 

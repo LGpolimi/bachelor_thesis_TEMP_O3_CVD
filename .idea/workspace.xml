@@ -4,7 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="305d609d-f559-45db-8339-230bc9276f6f" name="Changes" comment="Picchi_combinati.py" />
+    <list default="true" id="305d609d-f559-45db-8339-230bc9276f6f" name="Changes" comment="Picchi_CAMS">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -426,7 +428,31 @@
       <option name="project" value="LOCAL" />
       <updated>1785830764783</updated>
     </task>
-    <option name="localTasksCounter" value="22" />
+    <task id="LOCAL-00022" summary="Picchi_CAMS">
+      <option name="closed" value="true" />
+      <created>1785831425796</created>
+      <option name="number" value="00022" />
+      <option name="presentableId" value="LOCAL-00022" />
+      <option name="project" value="LOCAL" />
+      <updated>1785831425796</updated>
+    </task>
+    <task id="LOCAL-00023" summary="Picchi_CAMS">
+      <option name="closed" value="true" />
+      <created>1785831491705</created>
+      <option name="number" value="00023" />
+      <option name="presentableId" value="LOCAL-00023" />
+      <option name="project" value="LOCAL" />
+      <updated>1785831491705</updated>
+    </task>
+    <task id="LOCAL-00024" summary="Picchi_CAMS">
+      <option name="closed" value="true" />
+      <created>1797373485355</created>
+      <option name="number" value="00024" />
+      <option name="presentableId" value="LOCAL-00024" />
+      <option name="project" value="LOCAL" />
+      <updated>1797373485355</updated>
+    </task>
+    <option name="localTasksCounter" value="25" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -443,7 +469,7 @@
                   <entry key="branch">
                     <value>
                       <list>
-                        <option value="origin/main" />
+                        <option value="master" />
                       </list>
                     </value>
                   </entry>
@@ -472,7 +498,8 @@
     <MESSAGE value="Picchi_CAMS.py" />
     <MESSAGE value="Picchi_AREU.py" />
     <MESSAGE value="Picchi_combinati.py" />
-    <option name="LAST_COMMIT_MESSAGE" value="Picchi_combinati.py" />
+    <MESSAGE value="Picchi_CAMS" />
+    <option name="LAST_COMMIT_MESSAGE" value="Picchi_CAMS" />
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/progetto_info_def$scratch.coverage" NAME="scratch Coverage Results" MODIFIED="1731686308768" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$APPLICATION_CONFIG_DIR$/scratches" />
