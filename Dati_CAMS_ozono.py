@@ -5,7 +5,10 @@
 # di ozono ed emergenze cardiovascolari in Lombardia.
 #
 # FASE 1: "Extract, Transform and Load (ETL)"
-# Download, filtro e preparazione dei dati CAMS sull'ozono.
+# I dati ambientali CAMS riguardanti l'ozono vengono estratti dai
+# database, convertiti in un formato che li renda interoperabili,
+# filtrati e, infine, caricati nell’ambiente di programmazione, per
+# l’elaborazione successiva.
 #
 # INPUT:
 #   - File NetCDF (.nc) forniti da CAMS
@@ -50,8 +53,19 @@ for file in os.listdir(input_folder):
 
         try:
 
+            # Apro il file NetCDF (.nc) come Dataset multidimensionale xarray
             ds = xr.open_dataset(file_path)
 
+            # ============================================================
+            # CONTROLLO DELLE VARIABILI PRESENTI
+            #
+            # Viene stampato il nome della variabile contenente l'ozono
+            # e le relative unità di misura.
+            # Questo passaggio serve per verificare se sarà necessaria
+            # una conversione nelle fasi successive dell'analisi.
+            # ============================================================
+
+            # Stampo la struttura completa e gli attributi temporali solo al primo file elaborato
             if not controllo_stampato:
                 print("\n==============================")
                 print(f"File: {file}")
@@ -63,15 +77,7 @@ for file in os.listdir(input_folder):
                 print(ds["time"].attrs)
                 print("==============================")
 
-            # ============================================================
-            # CONTROLLO DELLE VARIABILI PRESENTI
-            #
-            # Stampa il nome della variabile contenente l'ozono
-            # e le relative unità di misura.
-            # Serve per verificare se sarà necessaria una conversione
-            # nelle fasi successive dell'analisi.
-            # ============================================================
-
+            # Leggo il nome della prima variabile dati e la relativa unità di misura
             if not controllo_stampato:
                 o3_var = list(ds.data_vars)[0]
 
@@ -81,16 +87,16 @@ for file in os.listdir(input_folder):
 
                 controllo_stampato = True
 
+            # Converto il Dataset NetCDF in DataFrame tabellare, portando dimensioni e coordinate come colonne
             df = ds.to_dataframe().reset_index()
 
+            # Stampo statistiche descrittive della variabile ozono sul primo blocco caricato
             if len(dataframes) == 0:
                 print("\n========== CONTROLLO OZONO ==========")
-
                 print(df[o3_var].head())
-
                 print(df[o3_var].describe())
 
-            # Uniformo il nome delle coordinate geografiche
+            # Uniformo il nome delle coordinate geografiche ('lat'/'lon' -> 'latitude'/'longitude')
             df.rename(
                 columns={
                     "lat": "latitude",
@@ -99,7 +105,7 @@ for file in os.listdir(input_folder):
                 inplace=True
             )
 
-            #controllo che ci siano le colonne necessarie
+            # Controllo che ci siano le colonne necessarie
             if (
                     "latitude" in df.columns
                     and "longitude" in df.columns
@@ -133,31 +139,29 @@ for file in os.listdir(input_folder):
                 # ============================================================
                 # ORDINAMENTO DELLA SERIE TEMPORALE
                 #
-                # I dati vengono ordinati per coordinate geografiche e tempo,
-                # mantenendo l'intera serie temporale.
-                # Non viene effettuata alcuna riduzione delle osservazioni,
-                # così da preservare tutte le misure disponibili.
+                # I dati vengono ordinati per coordinate geografiche e data,
+                # mantenendo l'intera serie temporale ordinata per cella.
                 # ============================================================
 
                 df_filtered = df.sort_values(
                     by=["latitude", "longitude", "time"]
                 )
 
-                #aggiungo il dataFrame filtrato alla lista
+                # Salvo il DataFrame filtrato alla lista per l'unione finale
                 dataframes.append(df_filtered)
             else:
                 print(f"Il file {file} non contiene le colonne richieste ('lat', 'lon', 'time').")
         except Exception as e:
             print(f"Errore durante l'elaborazione del file {file}: {e}")
 
-#unisco tutti i dataFrame filtrati in un unico DataFrame
+# Unisco tutti i DataFrame filtrati in un unico dataset
 if dataframes:
     combined_df = pd.concat(dataframes, ignore_index=True)
 
     # ============================================================
     # ELIMINAZIONE DI EVENTUALI DUPLICATI
     #
-    # Rimuove eventuali osservazioni duplicate aventi
+    # Vengono rimosse eventuali osservazioni duplicate aventi
     # la stessa coordinata geografica e lo stesso istante
     # temporale.
     # ============================================================
@@ -170,7 +174,7 @@ if dataframes:
         ]
     )
 
-    #rinomino le colonne 'lat' e 'lon' in 'latitude' e 'longitude'
+    # Ribadisco la rinomina delle colonne 'lat' e 'lon' in 'latitude' e 'longitude'
     combined_df.rename(columns={'lat': 'latitude', 'lon': 'longitude'}, inplace=True)
 
     # ============================================================
@@ -181,28 +185,28 @@ if dataframes:
     # in formato CSV nella cartella di output.
     # ============================================================
 
-    combined_csv_path = os.path.join(output_folder, "dati_CAMS_ozono.csv")
+    # Definisco il percorso completo del file CSV finale da esportare
+    combined_csv_path = os.path.join(output_folder, "dati_CAMS_ozono_elaborati.csv")
 
-    # ===========================
+    # ========================================
     # CONTROLLI DI QUALITÀ
-    # ===========================
+    #
+    # Viene stampato il riepilogo finale
+    # per verificare numero di righe,
+    # copertura temporale e anni inclusi.
+    # ========================================
 
     print("\n========== CONTROLLO DATI ==========")
-
     print(f"Numero totale record: {len(combined_df)}")
-
     print(f"Prima data: {combined_df['time'].min()}")
-
     print(f"Ultima data: {combined_df['time'].max()}")
-
     print()
-
     print("Anni presenti:")
-
     print(sorted(
         combined_df["time"].dt.year.unique()
     ))
 
+    # Esporto il dataset combinato in formato CSV senza colonna indice aggiuntiva
     combined_df.to_csv(combined_csv_path, index=False)
 
     print(f"Elaborazione completata. File combinato salvato in: {combined_csv_path}")
