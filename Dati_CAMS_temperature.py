@@ -11,10 +11,10 @@
 # l’elaborazione successiva.
 #
 # INPUT:
-#   - File NetCDF (.nc) forniti da CAMS
+#   • File NetCDF (.nc) forniti da CAMS
 #
 # OUTPUT:
-#   - dati_CAMS_temperatura_elaborati.csv
+#   • dati_CAMS_temperatura_elaborati.csv
 #
 # ==============================================================================
 

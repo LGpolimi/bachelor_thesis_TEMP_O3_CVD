@@ -10,10 +10,10 @@
 # nell’ambiente di programmazione, per l’elaborazione successiva.
 #
 # INPUT:
-#   - File .tab forniti da AREU
+#   • File .tab forniti da AREU
 #
 # OUTPUT:
-#   - dati_AREU_elaborati.csv
+#   • dati_AREU_elaborati.csv
 #
 # ==============================================================================
 
