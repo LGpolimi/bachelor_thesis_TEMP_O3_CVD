@@ -1,8 +1,8 @@
 # ==============================================================================
 # PROGETTO DI TESI
 #
-# Analisi della relazione tra temperatura, concentrazione di ozono
-# ed emergenze cardiovascolari in Lombardia.
+# Analisi della relazione tra alte temperature, elevate concentrazioni
+# di ozono ed emergenze cardiovascolari in Lombardia.
 #
 # FASE 1: "Extract, Transform and Load (ETL)"
 # Download, filtro e preparazione dei dati sanitari AREU.

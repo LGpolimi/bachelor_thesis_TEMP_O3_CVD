@@ -1,3 +1,20 @@
+# ==============================================================================
+# PROGETTO DI TESI
+#
+# Analisi della relazione tra alte temperature, elevate concentrazioni
+# di ozono ed emergenze cardiovascolari in Lombardia.
+#
+# FASE 1: "Extract, Transform and Load (ETL)"
+# Download, filtro e preparazione dei dati CAMS sulle temperature.
+#
+# INPUT:
+#   - File NetCDF (.nc) forniti da CAMS
+#
+# OUTPUT:
+#   - dati_CAMS_temperature_elaborati.csv
+#
+# ==============================================================================
+
 import os
 import pandas as pd
 

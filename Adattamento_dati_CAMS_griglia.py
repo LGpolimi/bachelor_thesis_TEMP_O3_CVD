@@ -1,3 +1,23 @@
+# ==============================================================================
+# PROGETTO DI TESI
+#
+# Analisi della relazione tra alte temperature, elevate concentrazioni
+# di ozono ed emergenze cardiovascolari in Lombardia.
+#
+# FASE 2: "Preprocessing"
+# I dati ambientali CAMS vengono intersecati con la griglia geografica,
+# raggruppati nelle zone corrispondenti e sottoposti a riduzione del
+# rumore, per ottenere una time-series in funzione del tempo più
+# rappresentativa.
+#
+# INPUT:
+#
+#
+# OUTPUT:
+#
+#
+# ==============================================================================
+
 import geopandas as gpd
 import pandas as pd
 import os
