@@ -11,11 +11,24 @@
 # rappresentativa.
 #
 # INPUT:
-#
+#   • dati_CAMS_ozono_elaborati.csv
+#   • dati_CAMS_temperatura_elaborati.csv
+#   • LMB3A.shp (shapefile della griglia geografica)
 #
 # OUTPUT:
+#   • dati_ozono_adattati_griglia.cpg
+#   • dati_ozono_adattati_griglia.csv
+#   • dati_ozono_adattati_griglia.dbf
+#   • dati_ozono_adattati_griglia.prj
+#   • dati_ozono_adattati_griglia.shp
+#   • dati_ozono_adattati_griglia.shx
 #
-#
+#   • dati_temperatura_adattati_griglia.cpg
+#   • dati_temperatura_adattati_griglia.csv
+#   • dati_temperatura_adattati_griglia.dbf
+#   • dati_temperatura_adattati_griglia.prj
+#   • dati_temperatura_adattati_griglia.shp
+#   • dati_temperatura_adattati_griglia.shx
 # ==============================================================================
 
 import geopandas as gpd
@@ -130,12 +143,12 @@ def processa_dati(input_csv, input_griglia, output_path, output_name, colonna_va
     print(risultati.describe(include="all"))
 
 #percorsi cartelle/file CSV
-input_temperature = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/00.Temperature/dati_CAMS_temperatura_filtrato.csv"
-input_ozono = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/00.Ozono/dati_CAMS_ozono.csv"
+input_temperature = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/00.Temperature/dati_CAMS_temperatura_elaborati.csv"
+input_ozono = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/00.Ozono/dati_CAMS_ozono_elaborati.csv"
 input_griglia = "/Users/lucavergani/Library/CloudStorage/OneDrive-Raccoltecondivise-PolitecnicodiMilano/Lorenzo Gianquintieri - 2425 - Analisi Epidemiologica/Dati/GriglieGeografiche/LMB3A.shp"
 output_path = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/01.CAMS adattati alla griglia"
 os.makedirs(output_path, exist_ok=True)
 
-processa_dati(input_temperature, input_griglia, output_path, "output_temperatura", colonna_valore="t2m", colonna_tempo="time")
+processa_dati(input_temperature, input_griglia, output_path, "dati_temperatura_adattati_griglia", colonna_valore="t2m", colonna_tempo="time")
 
-processa_dati(input_ozono, input_griglia, output_path, "output_ozono", colonna_valore="pollution", colonna_tempo="time")
+processa_dati(input_ozono, input_griglia, output_path, "dati_ozono_adattati_griglia", colonna_valore="pollution", colonna_tempo="time")
