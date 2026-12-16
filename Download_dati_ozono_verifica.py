@@ -1,0 +1,78 @@
+from pathlib import Path
+import xarray as xr
+
+# --- PERCORSI DEI DUE FILE ---
+file_tuo = Path(
+    '/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/Download Ozono/daily_O3_2021_01.nc'
+)
+file_prof = Path(
+    '/Users/lucavergani/Library/CloudStorage/OneDrive-Raccoltecondivise-PolitecnicodiMilano/Lorenzo Gianquintieri - 2425 - Analisi Epidemiologica/Dati/CAMS/daily_O3_2015_01.nc'
+)
+
+def confronta_file_nc(path_1, path_2):
+    print("=== VERIFICA STRUTTURA FILE NETCDF ===\n")
+
+    ds_tuo = xr.open_dataset(path_1)
+    ds_prof = xr.open_dataset(path_2)
+
+    # 1. Confronto Variabili
+    vars_tue = set(ds_tuo.data_vars)
+    vars_prof = set(ds_prof.data_vars)
+
+    print("--- 1. VARIABILI ---")
+    if vars_tue == vars_prof:
+        print("✅ Le variabili coincidono esattamente:", list(vars_tue))
+    else:
+        print("⚠️ DIVERGENZA NELLE VARIABILI:")
+        print("   Presenti nel tuo file ma non in quello del prof:", vars_tue - vars_prof)
+        print("   Presenti nel prof ma non nel tuo:", vars_prof - vars_tue)
+
+    # 2. Confronto Dimensioni (Uso .sizes per evitare FutureWarning)
+    dims_tue = dict(ds_tuo.sizes)
+    dims_prof = dict(ds_prof.sizes)
+
+    print("\n--- 2. DIMENSIONI ---")
+    if dims_tue == dims_prof:
+        print("✅ Le dimensioni coincidono perfettamente:", dims_tue)
+    else:
+        print("⚠️ DIVERGENZA NELLE DIMENSIONI:")
+        print("   Tuo file:", dims_tue)
+        print("   File Prof:", dims_prof)
+
+    # 3. Confronto Coordinate
+    coords_tue = set(ds_tuo.coords)
+    coords_prof = set(ds_prof.coords)
+
+    print("\n--- 3. COORDINATE ---")
+    if coords_tue == coords_prof:
+        print("✅ Le coordinate coincidono:", list(coords_tue))
+    else:
+        print("⚠️ DIVERGENZA NELLE COORDINATE:")
+        print("   Tuo file:", coords_tue)
+        print("   File Prof:", coords_prof)
+
+    # 4. Dettaglio Estremi Lat/Lon
+    print("\n--- 4. CONFRONTO COORDINATE ESTESE ---")
+    print("Latitudini tue min/max:", float(ds_tuo.lat.min()), float(ds_tuo.lat.max()))
+    print("Latitudini prof min/max:", float(ds_prof.lat.min()), float(ds_prof.lat.max()))
+
+    print("\nLongitudini tue min/max:", float(ds_tuo.lon.min()), float(ds_tuo.lon.max()))
+    print("Longitudini prof min/max:", float(ds_prof.lon.min()), float(ds_prof.lon.max()))
+
+    set_lon_tue = set(ds_tuo.lon.values)
+    set_lon_prof = set(ds_prof.lon.values)
+
+    diff_prof = set_lon_prof - set_lon_tue
+    diff_tuo = set_lon_tue - set_lon_prof
+
+    if diff_prof:
+        print("\n⚠️ Valori di longitudine presenti nel PROF ma NON nel TUO:", sorted(list(diff_prof)))
+    if diff_tuo:
+        print("\n⚠️ Valori di longitudine presenti nel TUO ma NON nel PROF:", sorted(list(diff_tuo)))
+
+    ds_tuo.close()
+    ds_prof.close()
+
+
+if __name__ == "__main__":
+    confronta_file_nc(file_tuo, file_prof)
