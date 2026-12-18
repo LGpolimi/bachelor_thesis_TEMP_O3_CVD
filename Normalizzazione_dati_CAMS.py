@@ -1,15 +1,3 @@
-'''
-Operazioni eseguite dallo script:
-
-- lettura dei dataset CAMS di temperatura e ozono;
-- conversione della colonna DATA in formato datetime;
-- unione dei due dataset sulla base della data e della cella geografica;
-- attenuazione dei valori estremi (outlier) mediante clipping;
-- normalizzazione delle variabili tramite Min-Max Scaling;
-- calcolo di un indice sintetico come somma delle variabili normalizzate;
-- esportazione del dataset finale;
-- produzione dei grafici temporali delle variabili normalizzate.
-'''
 # ==============================================================================
 # PROGETTO DI TESI
 #
