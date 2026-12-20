@@ -1,3 +1,23 @@
+# ==============================================================================
+# PROGETTO DI TESI
+#
+# Analisi della relazione tra alte temperature, elevate concentrazioni
+# di ozono ed emergenze cardiovascolari in Lombardia.
+#
+# FASE 3: "Peaks Calculator"
+# Identifica i giorni di picco nelle serie giornaliere di emergenze AREU per
+# ciascuna cella della griglia, confrontando i casi con un percentile mobile
+# centrato su una finestra di 30 giorni.
+#
+# INPUT:
+#   • dati_AREU_adattati_griglia.csv
+#
+# OUTPUT:
+#   • AREU_completo_<p>percentile.csv
+#   • Picchi_AREU_tutti_percentili.csv (tutti i giorni di picco su tutti i P)
+#   • Grafico_cella_<id_cella>_P<p>.png (serie temporale, soglia e picchi)
+# ==============================================================================
+
 '''
 iniziamo a calcolare i picchi combinati
     - picchi AREU calcolati dal 75esimo al 90esimo con incremento 5 e dal 90esimo al 99esimo percentile con incremento di 1
