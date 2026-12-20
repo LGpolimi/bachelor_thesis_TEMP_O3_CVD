@@ -4,7 +4,7 @@
 # Analisi della relazione tra alte temperature, elevate concentrazioni
 # di ozono ed emergenze cardiovascolari in Lombardia.
 #
-# FASE 3: "Peaks Calculator"
+# FASE 4: "Matching"
 # Identifica i giorni di picco nelle serie giornaliere di emergenze AREU per
 # ciascuna cella della griglia, confrontando i casi con un percentile mobile
 # centrato su una finestra di 30 giorni.
