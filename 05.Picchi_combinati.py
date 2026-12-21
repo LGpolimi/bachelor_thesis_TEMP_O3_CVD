@@ -4,52 +4,55 @@
 # Analisi della relazione tra alte temperature, elevate concentrazioni
 # di ozono ed emergenze cardiovascolari in Lombardia.
 #
-# FASE 4: "Matching"
-# Identifica i giorni di picco nelle serie giornaliere di emergenze AREU per
-# ciascuna cella della griglia, confrontando i casi con un percentile mobile
-# centrato su una finestra di 30 giorni.
+# FASE 4: "Matcher"
+# Vengono individuate le corrispondenze tra i picchi calcolati nella fase
+# precedente, con l’obiettivo di identificare una possibile consequenzialità
+# tra esposizione a condizioni ambientali estreme ed emergenze sanitarie.
 #
 # INPUT:
-#   • dati_AREU_adattati_griglia.csv
-#
+#   • Picchi_AREU_tutti_percentili.csv
+#   • Picchi_CAMS_tutti_percentili.csv
 # OUTPUT:
-#   • AREU_completo_<p>percentile.csv
-#   • Picchi_AREU_tutti_percentili.csv (tutti i giorni di picco su tutti i P)
-#   • Grafico_cella_<id_cella>_P<p>.png (serie temporale, soglia e picchi)
+#   • Riepilogo_totale_combinazioni_delay.csv
+#   • Combinazioni_AREU_CAMS_delay_0.csv
+#   • Combinazioni_AREU_CAMS_delay_1.csv
+#   • Combinazioni_AREU_CAMS_delay_2.csv
+#   • Combinazioni_AREU_CAMS_delay_3.csv
+#   • Combinazioni_AREU_CAMS_delay_4.csv
 # ==============================================================================
 
 '''
-iniziamo a calcolare i picchi combinati
+Incrocio i picchi ambientali CAMS con i picchi sanitari AREU a parità di
+cella geografica e con un ritardo temporale (delay), per calcolare i picchi
+combinati:
     - picchi AREU calcolati dal 75esimo al 90esimo con incremento 5 e dal 90esimo al 99esimo percentile con incremento di 1
     - picchi CAMS calcolati dal 90esimo al 99esimo percentile con incremento di 1
-
-si tiene conto di un delay che va da 0 a 4 giorni
-ripetiamo l'operazione per i picchi calcolati per ogni percentile
-
-salvo un file per ogni giorno di delay, con tutte le informazioni necessarie
+    - delay (lag): da 0 a 4 giorni (tra il picco ambientale e quello sanitario)
+L'operazione si ripete per i picchi calcolati per ogni percentile.
+Salvo un file per ogni giorno di delay, con tutte le informazioni necessarie.
 '''
 
 import os
 from datetime import timedelta
 import pandas as pd
 
-# 1. Percorsi di input e output
+# Percorsi di input e output
 input_AREU = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/03. AREU picchi/Picchi_AREU_tutti_percentili.csv"
 input_CAMS = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/03. CAMS picchi/Picchi_CAMS_tutti_percentili.csv"
 output_path = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/04. Picchi combinati"
 
 os.makedirs(output_path, exist_ok=True)
 
-# 2. Caricamento unico dei dataset
+# Carico i due cataloghi di picchi per riutilizzarli su tutti i delay
 print("Caricamento dataset dei picchi AREU e CAMS...")
 areu_all = pd.read_csv(input_AREU)
 cams_all = pd.read_csv(input_CAMS)
 
-# Convertiamo i campi data in formato datetime
+# Converto la colonna DATA in formato datetime per poter applicare traslazioni temporali
 areu_all["DATA"] = pd.to_datetime(areu_all["DATA"])
 cams_all["DATA"] = pd.to_datetime(cams_all["DATA"])
 
-# 3. Definizione della griglia di percentili
+# Definisco la griglia di percentili e ritardi (in giorni) da incrociare
 # AREU: 75, 80, 85, 90 + 91..99
 percentili_areu = [75, 80, 85, 90] + list(range(91, 100))
 # CAMS: 90..99
@@ -58,15 +61,15 @@ delays = range(0, 5)  # Delay da 0 a 4 giorni
 
 print("Avvio incroci combinati AREU-CAMS...")
 
-# 4. Elaborazione distinta per ogni delay
+# Calcolo le coincidenze separatamente per ciascun valore di delay e accumulo il riepilogo
 summary_list = []
 
 for delay in delays:
     print(f"\n--> Elaborazione per Ritardo (Delay) = {delay} giorni")
     combined_delay_list = []
 
-    # Creiamo una copia con la data traslata per il lag/delay temporale
-    # Se delay = 2, cerchiamo picco CAMS al giorno T e picco AREU al giorno T + 2 (quindi AREU_DATA - 2 == CAMS_DATA)
+    # Traslo all'indietro la data AREU di 'delay' giorni, per allinearla al giorno T del picco CAMS:
+    # se CAMS ha un picco in T e AREU in T + delay, allora AREU_DATA - delay == CAMS_DATA
     areu_work = areu_all.copy()
     areu_work["DATA_CAMS_target"] = areu_work["DATA"] - timedelta(days=delay)
 
@@ -76,7 +79,7 @@ for delay in delays:
         for p_cams in percentili_cams:
             cams_sub = cams_all[cams_all["percentile"] == p_cams]
 
-            # Merge spazio-temporale per id_cella e data traslata
+            # Mantengo solo le corrispondenze per cella geografica e data allineate
             merged = pd.merge(
                 cams_sub,
                 areu_sub,
@@ -91,7 +94,7 @@ for delay in delays:
                 merged["percentile_CAMS"] = p_cams
                 merged["ritardo_giorni"] = delay
 
-                # Selezioniamo e rinominiamo le colonne per chiarezza
+                # Seleziono e rinomino le colonne per chiarezza
                 cols_to_keep = {
                     "DATA_CAMS": "data_CAMS",
                     "DATA_AREU": "data_AREU",
@@ -104,7 +107,7 @@ for delay in delays:
                     "casi": "numero_casi",
                 }
 
-                # Filtriamo solo le colonne presenti
+                # Filtro solo le colonne presenti
                 available_cols = [
                     c for c in cols_to_keep.keys() if c in merged.columns
                 ]
@@ -117,7 +120,7 @@ for delay in delays:
             else:
                 num_coincidenze = 0
 
-            # Registriamo il riepilogo
+            # Registriamo il riepilogo delle corrispondenze
             summary_list.append(
                 {
                     "percentile_AREU": p_areu,
@@ -127,7 +130,7 @@ for delay in delays:
                 }
             )
 
-    # Concateniamo e salviamo tutti i dati per il delay corrente
+    # Concateno e salvo tutti i dati per il delay corrente ed esporto il CSV dedicato
     if combined_delay_list:
         df_delay_final = pd.concat(combined_delay_list, ignore_index=True)
         delay_output_file = os.path.join(
@@ -138,7 +141,7 @@ for delay in delays:
             f"   Salvato file combinazioni delay {delay}: {len(df_delay_final)} righe totali."
         )
 
-# 5. Salvataggio del file di riepilogo generale di tutti i delay e percentili
+# Salvo il riepilogo globale di tutti i delay e le combinazioni di percentili in un unico CSV
 summary_df = pd.DataFrame(summary_list)
 summary_output_file = os.path.join(
     output_path, "Riepilogo_totale_combinazioni_delay.csv"

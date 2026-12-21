@@ -4,7 +4,31 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="305d609d-f559-45db-8339-230bc9276f6f" name="Changes" comment="Picchi_CAMS" />
+    <list default="true" id="305d609d-f559-45db-8339-230bc9276f6f" name="Changes" comment="Aggiornamenti">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Adattamento_dati_AREU_griglia.py" beforeDir="false" afterPath="$PROJECT_DIR$/02.Adattamento_dati_AREU_griglia.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Adattamento_dati_CAMS_griglia.py" beforeDir="false" afterPath="$PROJECT_DIR$/02.Adattamento_dati_CAMS_griglia.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dati_AREU.py" beforeDir="false" afterPath="$PROJECT_DIR$/01.Dati_AREU.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dati_CAMS_ozono.py" beforeDir="false" afterPath="$PROJECT_DIR$/01.Dati_CAMS_ozono.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dati_CAMS_temperature.py" beforeDir="false" afterPath="$PROJECT_DIR$/01.Dati_CAMS_temperature.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Download_dati_ozono.py" beforeDir="false" afterPath="$PROJECT_DIR$/00.Download_dati_ozono.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Download_dati_ozono_verifica.py" beforeDir="false" afterPath="$PROJECT_DIR$/00.Download_dati_ozono_verifica.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Download_dati_temperature.py" beforeDir="false" afterPath="$PROJECT_DIR$/00.Download_dati_temperature.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Download_dati_temperature_verifica.py" beforeDir="false" afterPath="$PROJECT_DIR$/00.Download_dati_temperature_verifica.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/KPI_1.py" beforeDir="false" afterPath="$PROJECT_DIR$/06.KPI_1.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/KPI_2.py" beforeDir="false" afterPath="$PROJECT_DIR$/06.KPI_2.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Normalizzazione_dati_CAMS.py" beforeDir="false" afterPath="$PROJECT_DIR$/03.Normalizzazione_dati_CAMS.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Odds_Ratio.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Odds_Ratio_caratteristici.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio_caratteristici.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Odds_Ratio_separati.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio_separati.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Odds_Ratio_separati_caratteristici.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio_separati_caratteristici.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Odds_ratio_conclusioni.py" beforeDir="false" afterPath="$PROJECT_DIR$/09.Odds_ratio_conclusioni.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Odds_ratio_grafico_comparativo.py" beforeDir="false" afterPath="$PROJECT_DIR$/08.Odds_ratio_grafico_comparativo.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Picchi_AREU.py" beforeDir="false" afterPath="$PROJECT_DIR$/04.Picchi_AREU.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Picchi_CAMS.py" beforeDir="false" afterPath="$PROJECT_DIR$/04.Picchi_CAMS.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Picchi_combinati.py" beforeDir="false" afterPath="$PROJECT_DIR$/05.Picchi_combinati.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Stratificazione_eta_sesso.py" beforeDir="false" afterPath="$PROJECT_DIR$/10.Stratificazione_eta_sesso.py" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -75,41 +99,41 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Python.Lettura_df_completo_CAMS_Temp.executor": "Run",
-    "Python.analisi_dati_areu.executor": "Run",
-    "Python.calcolo_picchi_AREU.executor": "Run",
-    "Python.conversione_csv.executor": "Run",
-    "Python.creazione_df_TEMPERATURA.executor": "Run",
-    "Python.dati_ozon.executor": "Run",
-    "Python.lettura_df_temperature.executor": "Run",
-    "Python.prova_dati_AREU.executor": "Run",
-    "Python.pulizia_df_AREU.executor": "Run",
-    "Python.pulizia_df_AREU_1.executor": "Run",
-    "Python.pulizia_df_AREU_3.executor": "Run",
-    "Python.pulizia_df_temperatura.executor": "Run",
-    "Python.scratch.executor": "Run",
-    "Python.unione_df_AREU.executor": "Run",
-    "Python.unione_df_ozono.executor": "Run",
-    "Python.unione_df_temperature.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "git-widget-placeholder": "main",
-    "ignore.virus.scanning.warn.message": "true",
-    "last_opened_file_path": "C:/Users/bruno/PycharmProjects/progetto_info_def",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Python.Lettura_df_completo_CAMS_Temp.executor&quot;: &quot;Run&quot;,
+    &quot;Python.analisi_dati_areu.executor&quot;: &quot;Run&quot;,
+    &quot;Python.calcolo_picchi_AREU.executor&quot;: &quot;Run&quot;,
+    &quot;Python.conversione_csv.executor&quot;: &quot;Run&quot;,
+    &quot;Python.creazione_df_TEMPERATURA.executor&quot;: &quot;Run&quot;,
+    &quot;Python.dati_ozon.executor&quot;: &quot;Run&quot;,
+    &quot;Python.lettura_df_temperature.executor&quot;: &quot;Run&quot;,
+    &quot;Python.prova_dati_AREU.executor&quot;: &quot;Run&quot;,
+    &quot;Python.pulizia_df_AREU.executor&quot;: &quot;Run&quot;,
+    &quot;Python.pulizia_df_AREU_1.executor&quot;: &quot;Run&quot;,
+    &quot;Python.pulizia_df_AREU_3.executor&quot;: &quot;Run&quot;,
+    &quot;Python.pulizia_df_temperatura.executor&quot;: &quot;Run&quot;,
+    &quot;Python.scratch.executor&quot;: &quot;Run&quot;,
+    &quot;Python.unione_df_AREU.executor&quot;: &quot;Run&quot;,
+    &quot;Python.unione_df_ozono.executor&quot;: &quot;Run&quot;,
+    &quot;Python.unione_df_temperature.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/bruno/PycharmProjects/progetto_info_def&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   },
-  "keyToStringList": {
-    "com.intellij.ide.scratch.ScratchImplUtil$2/New Scratch File": [
-      "Python"
+  &quot;keyToStringList&quot;: {
+    &quot;com.intellij.ide.scratch.ScratchImplUtil$2/New Scratch File&quot;: [
+      &quot;Python&quot;
     ]
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\bruno\PycharmProjects\progetto_info_def" />
@@ -450,7 +474,111 @@
       <option name="project" value="LOCAL" />
       <updated>1797373485355</updated>
     </task>
-    <option name="localTasksCounter" value="25" />
+    <task id="LOCAL-00025" summary="Picchi_CAMS">
+      <option name="closed" value="true" />
+      <created>1797387160458</created>
+      <option name="number" value="00025" />
+      <option name="presentableId" value="LOCAL-00025" />
+      <option name="project" value="LOCAL" />
+      <updated>1797387160458</updated>
+    </task>
+    <task id="LOCAL-00026" summary="Picchi_CAMS">
+      <option name="closed" value="true" />
+      <created>1797388693353</created>
+      <option name="number" value="00026" />
+      <option name="presentableId" value="LOCAL-00026" />
+      <option name="project" value="LOCAL" />
+      <updated>1797388693353</updated>
+    </task>
+    <task id="LOCAL-00027" summary="Picchi_CAMS">
+      <option name="closed" value="true" />
+      <created>1797436212017</created>
+      <option name="number" value="00027" />
+      <option name="presentableId" value="LOCAL-00027" />
+      <option name="project" value="LOCAL" />
+      <updated>1797436212018</updated>
+    </task>
+    <task id="LOCAL-00028" summary="Picchi_CAMS">
+      <option name="closed" value="true" />
+      <created>1797449815657</created>
+      <option name="number" value="00028" />
+      <option name="presentableId" value="LOCAL-00028" />
+      <option name="project" value="LOCAL" />
+      <updated>1797449815657</updated>
+    </task>
+    <task id="LOCAL-00029" summary="Picchi_CAMS">
+      <option name="closed" value="true" />
+      <created>1797457688614</created>
+      <option name="number" value="00029" />
+      <option name="presentableId" value="LOCAL-00029" />
+      <option name="project" value="LOCAL" />
+      <updated>1797457688614</updated>
+    </task>
+    <task id="LOCAL-00030" summary="Aggiornamenti">
+      <option name="closed" value="true" />
+      <created>1797459155029</created>
+      <option name="number" value="00030" />
+      <option name="presentableId" value="LOCAL-00030" />
+      <option name="project" value="LOCAL" />
+      <updated>1797459155029</updated>
+    </task>
+    <task id="LOCAL-00031" summary="Aggiornamenti">
+      <option name="closed" value="true" />
+      <created>1797461070757</created>
+      <option name="number" value="00031" />
+      <option name="presentableId" value="LOCAL-00031" />
+      <option name="project" value="LOCAL" />
+      <updated>1797461070757</updated>
+    </task>
+    <task id="LOCAL-00032" summary="Aggiornamenti">
+      <option name="closed" value="true" />
+      <created>1797469573876</created>
+      <option name="number" value="00032" />
+      <option name="presentableId" value="LOCAL-00032" />
+      <option name="project" value="LOCAL" />
+      <updated>1797469573876</updated>
+    </task>
+    <task id="LOCAL-00033" summary="Aggiornamenti">
+      <option name="closed" value="true" />
+      <created>1797522673863</created>
+      <option name="number" value="00033" />
+      <option name="presentableId" value="LOCAL-00033" />
+      <option name="project" value="LOCAL" />
+      <updated>1797522673863</updated>
+    </task>
+    <task id="LOCAL-00034" summary="Aggiornamenti">
+      <option name="closed" value="true" />
+      <created>1797561170961</created>
+      <option name="number" value="00034" />
+      <option name="presentableId" value="LOCAL-00034" />
+      <option name="project" value="LOCAL" />
+      <updated>1797561170962</updated>
+    </task>
+    <task id="LOCAL-00035" summary="Aggiornamenti">
+      <option name="closed" value="true" />
+      <created>1797649034792</created>
+      <option name="number" value="00035" />
+      <option name="presentableId" value="LOCAL-00035" />
+      <option name="project" value="LOCAL" />
+      <updated>1797649034794</updated>
+    </task>
+    <task id="LOCAL-00036" summary="Aggiornamenti">
+      <option name="closed" value="true" />
+      <created>1797733361335</created>
+      <option name="number" value="00036" />
+      <option name="presentableId" value="LOCAL-00036" />
+      <option name="project" value="LOCAL" />
+      <updated>1797733361335</updated>
+    </task>
+    <task id="LOCAL-00037" summary="Aggiornamenti">
+      <option name="closed" value="true" />
+      <created>1797754331712</created>
+      <option name="number" value="00037" />
+      <option name="presentableId" value="LOCAL-00037" />
+      <option name="project" value="LOCAL" />
+      <updated>1797754331712</updated>
+    </task>
+    <option name="localTasksCounter" value="38" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -497,7 +625,8 @@
     <MESSAGE value="Picchi_AREU.py" />
     <MESSAGE value="Picchi_combinati.py" />
     <MESSAGE value="Picchi_CAMS" />
-    <option name="LAST_COMMIT_MESSAGE" value="Picchi_CAMS" />
+    <MESSAGE value="Aggiornamenti" />
+    <option name="LAST_COMMIT_MESSAGE" value="Aggiornamenti" />
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/progetto_info_def$scratch.coverage" NAME="scratch Coverage Results" MODIFIED="1731686308768" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$APPLICATION_CONFIG_DIR$/scratches" />
