@@ -8,9 +8,6 @@
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/07.Odds_Ratio.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/07.Odds_Ratio_caratteristici.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio_caratteristici.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/07.Odds_Ratio_separati.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio_separati.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/07.Odds_Ratio_separati_caratteristici.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio_separati_caratteristici.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/08.Odds_ratio_grafico_comparativo.py" beforeDir="false" afterPath="$PROJECT_DIR$/08.Odds_ratio_grafico_comparativo.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -82,41 +79,43 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Python.Lettura_df_completo_CAMS_Temp.executor&quot;: &quot;Run&quot;,
-    &quot;Python.analisi_dati_areu.executor&quot;: &quot;Run&quot;,
-    &quot;Python.calcolo_picchi_AREU.executor&quot;: &quot;Run&quot;,
-    &quot;Python.conversione_csv.executor&quot;: &quot;Run&quot;,
-    &quot;Python.creazione_df_TEMPERATURA.executor&quot;: &quot;Run&quot;,
-    &quot;Python.dati_ozon.executor&quot;: &quot;Run&quot;,
-    &quot;Python.lettura_df_temperature.executor&quot;: &quot;Run&quot;,
-    &quot;Python.prova_dati_AREU.executor&quot;: &quot;Run&quot;,
-    &quot;Python.pulizia_df_AREU.executor&quot;: &quot;Run&quot;,
-    &quot;Python.pulizia_df_AREU_1.executor&quot;: &quot;Run&quot;,
-    &quot;Python.pulizia_df_AREU_3.executor&quot;: &quot;Run&quot;,
-    &quot;Python.pulizia_df_temperatura.executor&quot;: &quot;Run&quot;,
-    &quot;Python.scratch.executor&quot;: &quot;Run&quot;,
-    &quot;Python.unione_df_AREU.executor&quot;: &quot;Run&quot;,
-    &quot;Python.unione_df_ozono.executor&quot;: &quot;Run&quot;,
-    &quot;Python.unione_df_temperature.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/bruno/PycharmProjects/progetto_info_def&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Python.07.Odds_Ratio.executor": "Run",
+    "Python.07.Odds_Ratio_caratteristici.executor": "Run",
+    "Python.Lettura_df_completo_CAMS_Temp.executor": "Run",
+    "Python.analisi_dati_areu.executor": "Run",
+    "Python.calcolo_picchi_AREU.executor": "Run",
+    "Python.conversione_csv.executor": "Run",
+    "Python.creazione_df_TEMPERATURA.executor": "Run",
+    "Python.dati_ozon.executor": "Run",
+    "Python.lettura_df_temperature.executor": "Run",
+    "Python.prova_dati_AREU.executor": "Run",
+    "Python.pulizia_df_AREU.executor": "Run",
+    "Python.pulizia_df_AREU_1.executor": "Run",
+    "Python.pulizia_df_AREU_3.executor": "Run",
+    "Python.pulizia_df_temperatura.executor": "Run",
+    "Python.scratch.executor": "Run",
+    "Python.unione_df_AREU.executor": "Run",
+    "Python.unione_df_ozono.executor": "Run",
+    "Python.unione_df_temperature.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "git-widget-placeholder": "main",
+    "ignore.virus.scanning.warn.message": "true",
+    "last_opened_file_path": "C:/Users/bruno/PycharmProjects/progetto_info_def",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "vue.rearranger.settings.migration": "true"
   },
-  &quot;keyToStringList&quot;: {
-    &quot;com.intellij.ide.scratch.ScratchImplUtil$2/New Scratch File&quot;: [
-      &quot;Python&quot;
+  "keyToStringList": {
+    "com.intellij.ide.scratch.ScratchImplUtil$2/New Scratch File": [
+      "Python"
     ]
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\bruno\PycharmProjects\progetto_info_def" />
@@ -569,7 +568,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797822803561</updated>
     </task>
-    <option name="localTasksCounter" value="39" />
+    <task id="LOCAL-00039" summary="Aggiornamenti">
+      <option name="closed" value="true" />
+      <created>1797827756583</created>
+      <option name="number" value="00039" />
+      <option name="presentableId" value="LOCAL-00039" />
+      <option name="project" value="LOCAL" />
+      <updated>1797827756583</updated>
+    </task>
+    <option name="localTasksCounter" value="40" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

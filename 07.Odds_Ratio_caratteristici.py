@@ -25,7 +25,7 @@ import os
 import pandas as pd
 
 # Percorso del file risultati
-input_path = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/05. Odds ratio/Risultati_Odds_Ratio_completi.csv"
+input_path ="/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/05. Odds ratio/Risultati_Odds_Ratio_completi(prova).csv"
 
 if os.path.exists(input_path):
     df = pd.read_csv(input_path)
@@ -37,7 +37,7 @@ if os.path.exists(input_path):
     caso_guida = df_clean[
         (df_clean["percentile_AREU"] == 90)
         & (df_clean["percentile_CAMS"] == 96)
-        & (df_clean["ritardo_giorni"] == 0)
+        & (df_clean["delay"] == 0)
     ]
 
     # 2. Combinazione con Odds Ratio MASSIMO

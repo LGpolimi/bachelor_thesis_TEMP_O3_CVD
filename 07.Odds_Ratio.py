@@ -31,23 +31,23 @@ import numpy as np
 import pandas as pd
 
 # ============================================================
-# 1. PERCORSI
+# PERCORSI
 # ============================================================
 
 input_AREU = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/03. AREU picchi/Picchi_AREU_tutti_percentili.csv"
 input_CAMS = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/03. CAMS picchi/Picchi_CAMS_tutti_percentili.csv"
 input_riepilogo = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/04. Picchi combinati/Riepilogo_totale_combinazioni_delay.csv"
 input_AREU_full = Path(
-    "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/01.AREU adattati alla grigllia/dati_AREU_adattati_griglia.csv"
+    "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano-LorenzoGianquintieri-2425-AnalisiEpidemiologica/Dati/Dati aggiornati/01.AREU adattati alla grigllia/dati_AREU_adattati_griglia.csv"
 )
 input_CAMS_full = Path(
-    "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/02.CAMS uniti/dati_ambientali_normalizzati.csv"
+    "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano-LorenzoGianquintieri-2425-AnalisiEpidemiologica/Dati/Dati aggiornati/02.CAMS uniti/dati_ambientali_normalizzati.csv"
 )
-output_dir = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/05. Odds ratio"
+output_dir = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano-LorenzoGianquintieri-2425-AnalisiEpidemiologica/Dati/Dati aggiornati/05. Odds ratio"
 os.makedirs(output_dir, exist_ok=True)
 
 # ============================================================
-# 2. CARICAMENTO DATASET
+# CARICAMENTO DATASET
 # ============================================================
 
 print("Caricamento dei dataset...")
@@ -77,7 +77,7 @@ areu_full = pd.read_csv(
 )
 
 # ============================================================
-# 3. NORMALIZZAZIONE DEI DATI
+# NORMALIZZAZIONE DEI DATI
 # ============================================================
 
 def prepara_dataset(df, contiene_percentile=False):
@@ -114,7 +114,7 @@ cams_full = prepara_dataset(cams_full)
 areu_full = prepara_dataset(areu_full)
 
 # ============================================================
-# 4. CREAZIONE DEGLI UNIVERSI DI OSSERVAZIONE
+# CREAZIONE DEGLI UNIVERSI DI OSSERVAZIONE
 # ============================================================
 
 # Coppie disponibili nei dataset completi
@@ -128,7 +128,7 @@ coppie_areu = set(
 )
 
 # ============================================================
-# 5. CALCOLO DEGLI ODDS RATIO
+# CALCOLO DEGLI ODDS RATIO
 # ============================================================
 
 results_or = []
@@ -142,7 +142,7 @@ for _, row in df_riepilogo.iterrows():
     delay = int(row["ritardo_giorni"])
 
     # --------------------------------------------------------
-    # 5.1. Universo delle osservazioni per il delay
+    # Universo delle osservazioni per il delay
     # --------------------------------------------------------
 
     # Riporto le date AREU al giorno T di riferimento.
@@ -160,7 +160,7 @@ for _, row in df_riepilogo.iterrows():
     N_TOTALE = len(universo)
 
     # --------------------------------------------------------
-    # 5.2. Identificazione dei picchi CAMS al giorno T
+    # Identificazione dei picchi CAMS al giorno T
     # --------------------------------------------------------
 
     picchi_cams = df_cams[
@@ -172,7 +172,7 @@ for _, row in df_riepilogo.iterrows():
     )
 
     # --------------------------------------------------------
-    # 5.3. Identificazione dei picchi AREU al giorno T+delay
+    # Identificazione dei picchi AREU al giorno T+delay
     # --------------------------------------------------------
 
     picchi_areu = df_areu[
@@ -190,7 +190,7 @@ for _, row in df_riepilogo.iterrows():
     }
 
     # --------------------------------------------------------
-    # 5.4. Costruzione della tabella 2x2
+    # Costruzione della tabella 2x2
     # --------------------------------------------------------
 
     esposizione = universo & set_picchi_cams
@@ -210,7 +210,7 @@ for _, row in df_riepilogo.iterrows():
     D = len(universo - esposizione - evento)
 
     # --------------------------------------------------------
-    # 5.5. Controllo della coerenza dei conteggi
+    # Controllo della coerenza dei conteggi
     # --------------------------------------------------------
 
     assert A + B + C + D == N_TOTALE, (
@@ -218,7 +218,7 @@ for _, row in df_riepilogo.iterrows():
     )
 
     # --------------------------------------------------------
-    # 5.6. Odds Ratio
+    # Odds Ratio
     # --------------------------------------------------------
 
     if B * C > 0:
@@ -230,7 +230,7 @@ for _, row in df_riepilogo.iterrows():
         or_val = np.nan
 
     # --------------------------------------------------------
-    # 5.7. Intervallo di confidenza al 95%
+    # Intervallo di confidenza al 95%
     # --------------------------------------------------------
 
     if A > 0 and B > 0 and C > 0 and D > 0:
@@ -255,20 +255,14 @@ for _, row in df_riepilogo.iterrows():
         ci_upper = np.nan
 
     # --------------------------------------------------------
-    # 5.8. Confronto con il riepilogo originale
-    # --------------------------------------------------------
-
-    A_riepilogo = int(row["numero_picchi_coincidenti"])
-
-    # --------------------------------------------------------
-    # 5.9. Salvataggio dei risultati
+    # Salvataggio dei risultati
     # --------------------------------------------------------
 
     results_or.append({
 
         "percentile_AREU": p_areu,
         "percentile_CAMS": p_cams,
-        "ritardo_giorni": delay,
+        "delay": delay,
 
         "N_TOTALE": N_TOTALE,
 
@@ -276,9 +270,6 @@ for _, row in df_riepilogo.iterrows():
         "B_solo_CAMS": B,
         "C_solo_AREU": C,
         "D_nessun_picco": D,
-
-        "A_riepilogo_originale": A_riepilogo,
-        "differenza_A": A - A_riepilogo,
 
         "Odds_Ratio": (
             round(or_val, 4)
@@ -301,7 +292,7 @@ for _, row in df_riepilogo.iterrows():
     })
 
 # ============================================================
-# 6. ESPORTAZIONE DEI RISULTATI
+# ESPORTAZIONE DEI RISULTATI
 # ============================================================
 
 df_or_final = pd.DataFrame(results_or)
@@ -311,6 +302,7 @@ output_file = os.path.join(
     "Risultati_Odds_Ratio_completi.csv"
 )
 
+# Salvataggio del CSV
 df_or_final.to_csv(output_file, index=False)
 
 print("\n" + "=" * 65)
@@ -326,7 +318,7 @@ print(
         [
             "percentile_AREU",
             "percentile_CAMS",
-            "ritardo_giorni",
+            "delay",
             "N_TOTALE",
             "A_coincidenze",
             "B_solo_CAMS",
@@ -340,20 +332,22 @@ print(
 )
 
 # ============================================================
-# 7. CONTROLLO DELLE DIFFERENZE CON IL RIEPILOGO
+# CONTROLLI DI QUALITÀ
 # ============================================================
 
-print("\nControllo coincidenze rispetto al riepilogo originale:")
+print("\nControllo dei conteggi della tabella 2x2:")
 
 print(
     df_or_final[
         [
             "percentile_AREU",
             "percentile_CAMS",
-            "ritardo_giorni",
+            "delay",
+            "N_TOTALE",
             "A_coincidenze",
-            "A_riepilogo_originale",
-            "differenza_A"
+            "B_solo_CAMS",
+            "C_solo_AREU",
+            "D_nessun_picco"
         ]
     ].head(10)
 )
