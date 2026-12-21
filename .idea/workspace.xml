@@ -6,28 +6,11 @@
   <component name="ChangeListManager">
     <list default="true" id="305d609d-f559-45db-8339-230bc9276f6f" name="Changes" comment="Aggiornamenti">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Adattamento_dati_AREU_griglia.py" beforeDir="false" afterPath="$PROJECT_DIR$/02.Adattamento_dati_AREU_griglia.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Adattamento_dati_CAMS_griglia.py" beforeDir="false" afterPath="$PROJECT_DIR$/02.Adattamento_dati_CAMS_griglia.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dati_AREU.py" beforeDir="false" afterPath="$PROJECT_DIR$/01.Dati_AREU.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dati_CAMS_ozono.py" beforeDir="false" afterPath="$PROJECT_DIR$/01.Dati_CAMS_ozono.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dati_CAMS_temperature.py" beforeDir="false" afterPath="$PROJECT_DIR$/01.Dati_CAMS_temperature.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Download_dati_ozono.py" beforeDir="false" afterPath="$PROJECT_DIR$/00.Download_dati_ozono.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Download_dati_ozono_verifica.py" beforeDir="false" afterPath="$PROJECT_DIR$/00.Download_dati_ozono_verifica.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Download_dati_temperature.py" beforeDir="false" afterPath="$PROJECT_DIR$/00.Download_dati_temperature.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Download_dati_temperature_verifica.py" beforeDir="false" afterPath="$PROJECT_DIR$/00.Download_dati_temperature_verifica.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/KPI_1.py" beforeDir="false" afterPath="$PROJECT_DIR$/06.KPI_1.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/KPI_2.py" beforeDir="false" afterPath="$PROJECT_DIR$/06.KPI_2.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Normalizzazione_dati_CAMS.py" beforeDir="false" afterPath="$PROJECT_DIR$/03.Normalizzazione_dati_CAMS.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Odds_Ratio.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Odds_Ratio_caratteristici.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio_caratteristici.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Odds_Ratio_separati.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio_separati.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Odds_Ratio_separati_caratteristici.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio_separati_caratteristici.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Odds_ratio_conclusioni.py" beforeDir="false" afterPath="$PROJECT_DIR$/09.Odds_ratio_conclusioni.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Odds_ratio_grafico_comparativo.py" beforeDir="false" afterPath="$PROJECT_DIR$/08.Odds_ratio_grafico_comparativo.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Picchi_AREU.py" beforeDir="false" afterPath="$PROJECT_DIR$/04.Picchi_AREU.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Picchi_CAMS.py" beforeDir="false" afterPath="$PROJECT_DIR$/04.Picchi_CAMS.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Picchi_combinati.py" beforeDir="false" afterPath="$PROJECT_DIR$/05.Picchi_combinati.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Stratificazione_eta_sesso.py" beforeDir="false" afterPath="$PROJECT_DIR$/10.Stratificazione_eta_sesso.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/07.Odds_Ratio.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/07.Odds_Ratio_caratteristici.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio_caratteristici.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/07.Odds_Ratio_separati.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio_separati.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/07.Odds_Ratio_separati_caratteristici.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio_separati_caratteristici.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/08.Odds_ratio_grafico_comparativo.py" beforeDir="false" afterPath="$PROJECT_DIR$/08.Odds_ratio_grafico_comparativo.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -578,7 +561,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797754331712</updated>
     </task>
-    <option name="localTasksCounter" value="38" />
+    <task id="LOCAL-00038" summary="Aggiornamenti">
+      <option name="closed" value="true" />
+      <created>1797822803561</created>
+      <option name="number" value="00038" />
+      <option name="presentableId" value="LOCAL-00038" />
+      <option name="project" value="LOCAL" />
+      <updated>1797822803561</updated>
+    </task>
+    <option name="localTasksCounter" value="39" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

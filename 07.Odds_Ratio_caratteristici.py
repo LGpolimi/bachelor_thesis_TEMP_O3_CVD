@@ -1,3 +1,26 @@
+# ==============================================================================
+# PROGETTO DI TESI
+#
+# Analisi della relazione tra alte temperature, elevate concentrazioni
+# di ozono ed emergenze cardiovascolari in Lombardia.
+#
+# FASE 4: "Matcher"
+# Vengono individuate le corrispondenze tra i picchi calcolati nella fase
+# precedente, con l’obiettivo di identificare una possibile consequenzialità
+# tra esposizione a condizioni ambientali estreme ed emergenze sanitarie.
+#
+# INPUT:
+#   • Picchi_AREU_tutti_percentili.csv
+#   • Picchi_CAMS_tutti_percentili.csv
+# OUTPUT:
+#   • Riepilogo_totale_combinazioni_delay.csv
+#   • Combinazioni_AREU_CAMS_delay_0.csv
+#   • Combinazioni_AREU_CAMS_delay_1.csv
+#   • Combinazioni_AREU_CAMS_delay_2.csv
+#   • Combinazioni_AREU_CAMS_delay_3.csv
+#   • Combinazioni_AREU_CAMS_delay_4.csv
+# ==============================================================================
+
 import os
 import pandas as pd
 
