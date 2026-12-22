@@ -6,7 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="305d609d-f559-45db-8339-230bc9276f6f" name="Changes" comment="Aggiornamenti">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/07.Odds_Ratio_caratteristici.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio_caratteristici.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/07.Odds_Ratio.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/07.Odds_Ratio_separati.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio_separati.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -82,6 +83,7 @@
   "keyToString": {
     "Python.07.Odds_Ratio.executor": "Run",
     "Python.07.Odds_Ratio_caratteristici.executor": "Run",
+    "Python.07.Odds_Ratio_separati.executor": "Run",
     "Python.Lettura_df_completo_CAMS_Temp.executor": "Run",
     "Python.analisi_dati_areu.executor": "Run",
     "Python.calcolo_picchi_AREU.executor": "Run",
@@ -583,7 +585,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797876743191</updated>
     </task>
-    <option name="localTasksCounter" value="41" />
+    <task id="LOCAL-00041" summary="Aggiornamenti">
+      <option name="closed" value="true" />
+      <created>1797956279644</created>
+      <option name="number" value="00041" />
+      <option name="presentableId" value="LOCAL-00041" />
+      <option name="project" value="LOCAL" />
+      <updated>1797956279644</updated>
+    </task>
+    <option name="localTasksCounter" value="42" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

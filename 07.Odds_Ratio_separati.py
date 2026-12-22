@@ -1,222 +1,720 @@
 # ==============================================================================
 # PROGETTO DI TESI
 #
-# Analisi della relazione tra alte temperature, elevate concentrazioni
-# di ozono ed emergenze cardiovascolari in Lombardia.
+# ANALISI DELLA RELAZIONE TRA TEMPERATURE ELEVATE, OZONO ED EMERGENZE
+# CARDIOVASCOLARI IN LOMBARDIA
 #
-# FASE 4: "Matcher"
-# Vengono individuate le corrispondenze tra i picchi calcolati nella fase
-# precedente, con l’obiettivo di identificare una possibile consequenzialità
-# tra esposizione a condizioni ambientali estreme ed emergenze sanitarie.
+# FASE 7: "Odds Ratio con fattori ambientali separati"
+#
+# ANALISI:
+#   1. Temperatura - Emergenze AREU
+#   2. Ozono - Emergenze AREU
+#
+# CONVENZIONE TABELLA 2x2:
+#
+#                  EVENTO AREU
+#                  SI       NO
+# ESPOSIZIONE SI    A        B
+# ESPOSIZIONE NO    C        D
+#
+# A = Picco ambientale seguito da picco AREU
+# B = Picco ambientale senza successivo picco AREU
+# C = Assenza di picco ambientale con picco AREU
+# D = Assenza di entrambi i picchi
 #
 # INPUT:
-#   • Picchi_AREU_tutti_percentili.csv
-#   • Picchi_CAMS_tutti_percentili.csv
+#   - dati_AREU_adattati_griglia.csv
+#   - Picchi_AREU_tutti_percentili.csv
+#   - dati_ozono_adattati_griglia.csv
+#   - dati_temperatura_adattati_griglia.csv
+#
 # OUTPUT:
-#   • Riepilogo_totale_combinazioni_delay.csv
-#   • Combinazioni_AREU_CAMS_delay_0.csv
-#   • Combinazioni_AREU_CAMS_delay_1.csv
-#   • Combinazioni_AREU_CAMS_delay_2.csv
-#   • Combinazioni_AREU_CAMS_delay_3.csv
-#   • Combinazioni_AREU_CAMS_delay_4.csv
+#   - Risultati_Odds_Ratio_Scorporati.csv
 # ==============================================================================
 
-import math
 import os
-from datetime import timedelta
+import math
 import numpy as np
 import pandas as pd
+from datetime import datetime
+
+def log(msg: str) -> None:
+    print(f"[{datetime.now().strftime('%H:%M:%S')}] {msg}", flush=True)
 
 # ==============================================================================
-# 1. PERCORSI DEI FILE DI INPUT E OUTPUT
+# 1. PERCORSI DEI FILE
 # ==============================================================================
-input_AREU = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/03. AREU picchi/Picchi_AREU_tutti_percentili.csv"
-input_CAMS_uniti = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/02.CAMS uniti/dati_uniti_normalizzati.csv"
-output_dir = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/06. Odds ratio scorporati"
+
+input_AREU = (
+    "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano-LorenzoGianquintieri-2425-AnalisiEpidemiologica/Dati/Dati aggiornati/01.AREU adattati alla grigllia/dati_AREU_adattati_griglia.csv"
+)
+
+input_picchi_AREU = (
+    "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano-LorenzoGianquintieri-2425-AnalisiEpidemiologica/Dati/Dati aggiornati/03. AREU picchi/Picchi_AREU_tutti_percentili.csv"
+)
+
+input_ozono = (
+    "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano-LorenzoGianquintieri-2425-AnalisiEpidemiologica/Dati/Dati aggiornati/01.CAMS adattati alla griglia/dati_ozono_adattati_griglia.csv"
+)
+
+input_temperatura = (
+    "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano-LorenzoGianquintieri-2425-AnalisiEpidemiologica/Dati/Dati aggiornati/01.CAMS adattati alla griglia/dati_temperatura_adattati_griglia.csv"
+)
+
+output_dir = (
+    "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano-LorenzoGianquintieri-2425-AnalisiEpidemiologica/Dati/Dati aggiornati/06. Odds ratio scorporati"
+)
 
 os.makedirs(output_dir, exist_ok=True)
 
-print("1. Caricamento dati AREU e CAMS uniti...")
-df_areu = pd.read_csv(input_AREU)
-df_cams = pd.read_csv(input_CAMS_uniti)
+output_file = os.path.join(
+    output_dir,
+    "Risultati_Odds_Ratio_Scorporati.csv"
+)
 
-# Conversione date
-df_areu["DATA"] = pd.to_datetime(df_areu["DATA"])
-df_cams["DATA"] = pd.to_datetime(df_cams["DATA"])
-df_cams.columns = df_cams.columns.str.strip()
+# ==============================================================================
+# 2. PARAMETRI DELL'ANALISI
+# ==============================================================================
 
-NOME_CELLA = "LMB3A_IDcu"
 COLONNA_TEMPO = "DATA"
 
-# ==============================================================================
-# 2. CALCOLO DEI PICCHI CAMS (COMBINATO, OZONO SEPARATO, TEMPERATURA SEPARATA)
-# ==============================================================================
-print("2. Estrazione picchi CAMS (Combinato, Ozono e Temperatura)...")
+COLONNA_CELLA_AMBIENTALE = "LMB3A_IDcu"
+COLONNA_CELLA_AREU = "id_cella"
 
-percentili_cams = list(range(90, 100))
-groups = df_cams.groupby(NOME_CELLA)
+COLONNA_OZONO = "mean_pollution"
+COLONNA_TEMPERATURA = "mean_t2m"
 
-picchi_cams_combinato = []
-picchi_cams_ozono = []
-picchi_cams_temp = []
+percentili_AREU = [75, 80, 85, 90] + list(range(91, 100))
 
-for p in percentili_cams:
-    q_frac = p / 100.0
-    for grid_id, group in groups:
-        # Soglie per la singola cella
-        th_sum = group["sum_normalized"].quantile(q_frac)
-        th_ozono = group["ozono"].quantile(q_frac)
-        th_temp = group["temperatura"].quantile(q_frac)
+percentili_ambientali = list(range(90, 100))
 
-        # Estrazione righe di picco
-        p_sum = group[group["sum_normalized"] > th_sum][
-            [COLONNA_TEMPO, NOME_CELLA]
-        ].copy()
-        p_ozono = group[group["ozono"] > th_ozono][
-            [COLONNA_TEMPO, NOME_CELLA]
-        ].copy()
-        p_temp = group[group["temperatura"] > th_temp][
-            [COLONNA_TEMPO, NOME_CELLA]
-        ].copy()
-
-        p_sum["percentile"] = p
-        p_ozono["percentile"] = p
-        p_temp["percentile"] = p
-
-        p_sum = p_sum.rename(columns={NOME_CELLA: "id_cella"})
-        p_ozono = p_ozono.rename(columns={NOME_CELLA: "id_cella"})
-        p_temp = p_temp.rename(columns={NOME_CELLA: "id_cella"})
-
-        picchi_cams_combinato.append(p_sum)
-        picchi_cams_ozono.append(p_ozono)
-        picchi_cams_temp.append(p_temp)
-
-df_picchi_comb = pd.concat(picchi_cams_combinato, ignore_index=True)
-df_picchi_ozono = pd.concat(picchi_cams_ozono, ignore_index=True)
-df_picchi_temp = pd.concat(picchi_cams_temp, ignore_index=True)
-
-# ==============================================================================
-# 3. FUNZIONE AUXILIAR PER IL CALCOLO DELL'ODDS RATIO
-# ==============================================================================
-def calcola_stats_or(df_cams_picchi, df_areu_picchi, p_areu, p_cams, delay, N_tot):
-    """Calcola la tabella 2x2, Odds Ratio e Intervallo di Confidenza 95%."""
-    # Filtra per percentile
-    areu_sub = df_areu_picchi[df_areu_picchi["percentile"] == p_areu].copy()
-    cams_sub = df_cams_picchi[df_cams_picchi["percentile"] == p_cams].copy()
-
-    # Traslazione temporale per il Lag
-    areu_sub["DATA_target"] = areu_sub["DATA"] - timedelta(days=delay)
-
-    # Coincidenze (A)
-    merged = pd.merge(
-        cams_sub,
-        areu_sub,
-        left_on=["DATA", "id_cella"],
-        right_on=["DATA_target", "id_cella"],
-        how="inner",
-    )
-    A = len(merged)
-
-    tot_areu = len(areu_sub)
-    tot_cams = len(cams_sub)
-
-    C = max(0, tot_areu - A)
-    B = max(0, tot_cams - A)
-    D = max(0, N_tot - (A + B + C))
-
-    if B * C == 0 or A == 0:
-        return A, np.nan, np.nan, np.nan
-
-    or_val = (A * D) / (B * C)
-    se_log_or = math.sqrt((1 / A) + (1 / B) + (1 / C) + (1 / D))
-    log_or = math.log(or_val)
-
-    ci_lower = math.exp(log_or - 1.96 * se_log_or)
-    ci_upper = math.exp(log_or + 1.96 * se_log_or)
-
-    return A, round(or_val, 4), round(ci_lower, 4), round(ci_upper, 4)
-
-# ==============================================================================
-# 4. INCROCIO COMPLETO E COMPARAZIONE ODDS RATIO
-# ==============================================================================
-print("3. Calcolo comparativo degli Odds Ratio per ogni Lag e Percentile...")
-
-n_celle = max(df_areu["id_cella"].nunique(), df_cams[NOME_CELLA].nunique())
-n_giorni = max(df_areu["DATA"].nunique(), df_cams["DATA"].nunique())
-N_TOTALE = n_celle * n_giorni
-
-percentili_areu = [75, 80, 85, 90] + list(range(91, 100))
 delays = range(0, 5)
 
-risultati_comparati = []
+
+# ==============================================================================
+# 3. CARICAMENTO DEI DATASET
+# ==============================================================================
+
+print("\n1. CARICAMENTO DEI DATASET...")
+
+df_areu = pd.read_csv(input_AREU)
+df_picchi_areu = pd.read_csv(input_picchi_AREU)
+
+df_ozono = pd.read_csv(input_ozono)
+df_temperatura = pd.read_csv(input_temperatura)
+
+# Rimozione eventuali spazi nei nomi delle colonne
+
+for df in [
+    df_areu,
+    df_picchi_areu,
+    df_ozono,
+    df_temperatura
+]:
+    df.columns = df.columns.str.strip()
+
+# ==============================================================================
+# 4. CONTROLLO E PREPARAZIONE DEI DATI
+# ==============================================================================
+
+print("2. PREPARAZIONE DEI DATASET...")
+
+def prepara_dataset(df, colonna_cella):
+
+    df = df.copy()
+
+    df[COLONNA_TEMPO] = pd.to_datetime(
+        df[COLONNA_TEMPO],
+        errors="coerce"
+    ).dt.normalize()
+
+    df[colonna_cella] = (
+        df[colonna_cella].astype("string").str.strip()
+    )
+
+    df = df.dropna(
+        subset=[COLONNA_TEMPO, colonna_cella]
+    )
+
+    return df
+
+df_areu = prepara_dataset(
+    df_areu, COLONNA_CELLA_AREU
+)
+
+df_picchi_areu = prepara_dataset(
+    df_picchi_areu, COLONNA_CELLA_AREU
+)
+
+df_ozono = prepara_dataset(
+    df_ozono, COLONNA_CELLA_AMBIENTALE
+)
+
+df_temperatura = prepara_dataset(
+    df_temperatura, COLONNA_CELLA_AMBIENTALE
+)
+
+# Uniformazione del nome della cella geografica
+
+df_ozono = df_ozono.rename(
+    columns={COLONNA_CELLA_AMBIENTALE: "id_cella"}
+)
+
+df_temperatura = df_temperatura.rename(
+    columns={COLONNA_CELLA_AMBIENTALE: "id_cella"}
+)
+
+# Conversione dei valori ambientali
+
+df_ozono[COLONNA_OZONO] = pd.to_numeric(
+    df_ozono[COLONNA_OZONO],
+    errors="coerce"
+)
+
+df_temperatura[COLONNA_TEMPERATURA] = pd.to_numeric(
+    df_temperatura[COLONNA_TEMPERATURA],
+    errors="coerce"
+)
+
+df_picchi_areu["percentile"] = pd.to_numeric(
+    df_picchi_areu["percentile"],
+    errors="coerce"
+)
+
+
+# ==============================================================================
+# 5. CONTROLLO DELLA STRUTTURA SPAZIO-TEMPORALE
+# ==============================================================================
+
+print("3. CONTROLLO DELLE OSSERVAZIONI...")
+
+def controlla_unicita(df, nome):
+
+    duplicati = df.duplicated(
+        subset=[COLONNA_TEMPO, "id_cella"]
+    )
+
+    if duplicati.any():
+
+        raise ValueError(
+            f"{nome}: trovate {duplicati.sum()} "
+            "osservazioni duplicate per cella-giorno. "
+            "Verificare il dataset prima di procedere."
+        )
+
+# Uniformiamo anche il nome della cella AREU
+
+df_areu = df_areu.rename(
+    columns={COLONNA_CELLA_AREU: "id_cella"}
+)
+
+controlla_unicita(df_areu, "AREU")
+
+controlla_unicita(df_ozono, "OZONO")
+
+controlla_unicita(df_temperatura, "TEMPERATURA")
+
+log(
+    f"Righe dopo pulizia -> AREU: {len(df_areu)}, "
+    f"OZONO: {len(df_ozono)}, TEMP: {len(df_temperatura)}"
+)
+
+print("Controllo unicità completato.")
+
+# Controllo della disponibilità delle celle comuni
+
+celle_areu = set(df_areu["id_cella"].dropna())
+
+celle_ozono = set(df_ozono["id_cella"].dropna())
+
+celle_temp = set(df_temperatura["id_cella"].dropna())
+
+print("Celle AREU:", len(celle_areu))
+print("Celle OZONO:", len(celle_ozono))
+print("Celle TEMPERATURA:", len(celle_temp))
+
+print(
+    "Celle comuni AREU-OZONO:",
+    len(celle_areu.intersection(celle_ozono))
+)
+
+print(
+    "Celle comuni AREU-TEMPERATURA:",
+    len(celle_areu.intersection(celle_temp))
+)
+
+
+# ==============================================================================
+# 6. ESTRAZIONE DEI PICCHI AMBIENTALI
+# ==============================================================================
+
+print("\n4. ESTRAZIONE DEI PICCHI AMBIENTALI...")
+
+
+def estrai_picchi_ambientali(
+    df,
+    colonna_valore,
+    nome_componente
+):
+
+    risultati = []
+
+    df_valido = df.dropna(
+        subset=[colonna_valore]
+    ).copy()
+
+    groups = df_valido.groupby(
+        "id_cella",
+        sort=False
+    )
+
+    for p in percentili_ambientali:
+
+        q_frac = p / 100.0
+
+        for grid_id, group in groups:
+
+            soglia = group[colonna_valore].quantile(
+                q_frac
+            )
+
+            picchi = group[
+                group[colonna_valore] > soglia
+            ][
+                [COLONNA_TEMPO, "id_cella"]
+            ].copy()
+
+            if not picchi.empty:
+
+                picchi["percentile"] = p
+
+                risultati.append(picchi)
+
+        print(
+            f"{nome_componente}: percentile P{p} completato."
+        )
+
+    if not risultati:
+
+        raise ValueError(
+            f"Nessun picco individuato per {nome_componente}."
+        )
+
+    return pd.concat(
+        risultati,
+        ignore_index=True
+    )
+
+# Picchi di OZONO
+
+df_picchi_ozono = estrai_picchi_ambientali(
+    df_ozono,
+    COLONNA_OZONO,
+    "OZONO"
+)
+
+# Picchi di TEMPERATURA
+
+df_picchi_temperatura = estrai_picchi_ambientali(
+    df_temperatura,
+    COLONNA_TEMPERATURA,
+    "TEMPERATURA"
+)
+
+
+# ==============================================================================
+# 7. PREPARAZIONE DEI PICCHI AREU
+# ==============================================================================
+
+print("\n5. PREPARAZIONE DEI PICCHI AREU...")
+
+df_picchi_areu = df_picchi_areu[
+    df_picchi_areu["percentile"].isin(percentili_AREU)
+].copy()
+
+df_picchi_areu = df_picchi_areu[
+    [COLONNA_TEMPO, "id_cella", "percentile"]
+].drop_duplicates()
+
+print(
+    "Numero di record nei picchi AREU:",
+    len(df_picchi_areu)
+)
+
+
+# ==============================================================================
+# 8. FUNZIONE DI CALCOLO ODDS RATIO
+# ==============================================================================
+
+def calcola_stats_or(
+    df_ambientale_completo,
+    df_picchi_ambientali,
+    df_picchi_areu,
+    df_areu_completo,
+    p_areu,
+    p_ambientale,
+    delay
+):
+
+    """
+    Calcola la tabella 2x2, Odds Ratio e IC 95%.
+
+    L'unità statistica è la coppia cella-giorno.
+
+    Un'esposizione al giorno T viene associata
+    all'eventuale evento AREU al giorno T + delay.
+
+    Vengono considerate solo le coppie per cui
+    esistono entrambe le osservazioni.
+    """
+
+    # ------------------------------------------------------------------
+    # A. SELEZIONE DEI PICCHI AMBIENTALI
+    # ------------------------------------------------------------------
+
+    esposizioni = df_picchi_ambientali[
+        df_picchi_ambientali["percentile"]
+        == p_ambientale
+    ][
+        [COLONNA_TEMPO, "id_cella"]
+    ].drop_duplicates()
+
+    esposizioni["Esposizione"] = 1
+
+    # ------------------------------------------------------------------
+    # B. SELEZIONE DEI PICCHI AREU
+    # ------------------------------------------------------------------
+
+    eventi = df_picchi_areu[
+        df_picchi_areu["percentile"]
+        == p_areu
+    ][
+        [COLONNA_TEMPO, "id_cella"]
+    ].drop_duplicates()
+
+    eventi = eventi.rename(
+        columns={
+            COLONNA_TEMPO: "DATA_target"
+        }
+    )
+
+    eventi["Evento"] = 1
+
+    # ------------------------------------------------------------------
+    # C. COSTRUZIONE DEL DOMINIO DELLE OSSERVAZIONI
+    # ------------------------------------------------------------------
+
+    base = df_ambientale_completo[
+        [COLONNA_TEMPO, "id_cella"]
+    ].dropna().drop_duplicates().copy()
+
+    # Il dato ambientale è osservato al tempo T
+
+    # L'evento AREU viene ricercato al tempo T + delay
+
+    base["DATA_target"] = (
+        base[COLONNA_TEMPO]
+        + pd.to_timedelta(delay, unit="D")
+    )
+
+    # ------------------------------------------------------------------
+    # D. CONTROLLO DELLA DISPONIBILITA' AREU
+    # ------------------------------------------------------------------
+
+    areu_disponibile = df_areu_completo[
+        [COLONNA_TEMPO, "id_cella"]
+    ].drop_duplicates()
+
+    areu_disponibile = areu_disponibile.rename(
+        columns={
+            COLONNA_TEMPO: "DATA_target"
+        }
+    )
+
+    base = base.merge(
+        areu_disponibile,
+        on=["DATA_target", "id_cella"],
+        how="inner",
+        validate="one_to_one"
+    )
+
+    # ------------------------------------------------------------------
+    # E. IDENTIFICAZIONE DELL'ESPOSIZIONE
+    # ------------------------------------------------------------------
+
+    base = base.merge(
+        esposizioni,
+        on=[COLONNA_TEMPO, "id_cella"],
+        how="left",
+        validate="one_to_one"
+    )
+
+    base["Esposizione"] = (
+        base["Esposizione"]
+        .fillna(0)
+        .astype(int)
+    )
+
+    # ------------------------------------------------------------------
+    # F. IDENTIFICAZIONE DELL'EVENTO AREU
+    # ------------------------------------------------------------------
+
+    base = base.merge(
+        eventi,
+        on=["DATA_target", "id_cella"],
+        how="left",
+        validate="one_to_one"
+    )
+
+    base["Evento"] = (
+        base["Evento"]
+        .fillna(0)
+        .astype(int)
+    )
+
+    # ------------------------------------------------------------------
+    # G. COSTRUZIONE DELLA TABELLA 2x2
+    # ------------------------------------------------------------------
+
+    A = int(
+        (
+            (base["Esposizione"] == 1)
+            & (base["Evento"] == 1)
+        ).sum()
+    )
+
+    B = int(
+        (
+            (base["Esposizione"] == 1)
+            & (base["Evento"] == 0)
+        ).sum()
+    )
+
+    C = int(
+        (
+            (base["Esposizione"] == 0)
+            & (base["Evento"] == 1)
+        ).sum()
+    )
+
+    D = int(
+        (
+            (base["Esposizione"] == 0)
+            & (base["Evento"] == 0)
+        ).sum()
+    )
+
+    N = A + B + C + D
+
+    # ------------------------------------------------------------------
+    # H. CALCOLO ODDS RATIO E INTERVALLO DI CONFIDENZA
+    # ------------------------------------------------------------------
+
+    # Se una cella è nulla, non calcoliamo l'IC Wald.
+    # Manteniamo comunque i conteggi osservati.
+
+    if N == 0 or min(A, B, C, D) == 0:
+
+        return (
+            A, B, C, D, N,
+            np.nan, np.nan, np.nan
+        )
+
+    or_val = (A * D) / (B * C)
+
+    se_log_or = math.sqrt(
+        (1 / A)
+        + (1 / B)
+        + (1 / C)
+        + (1 / D)
+    )
+
+    log_or = math.log(or_val)
+
+    ci_lower = math.exp(
+        log_or - 1.96 * se_log_or
+    )
+
+    ci_upper = math.exp(
+        log_or + 1.96 * se_log_or
+    )
+
+    return (
+        A, B, C, D, N,
+        round(or_val, 4),
+        round(ci_lower, 4),
+        round(ci_upper, 4)
+    )
+
+
+# ==============================================================================
+# 9. CALCOLO COMPARATIVO DEGLI ODDS RATIO
+# ==============================================================================
+
+print("\n6. CALCOLO DEGLI ODDS RATIO...")
+
+risultati = []
 
 for delay in delays:
-    for p_areu in percentili_areu:
-        for p_cams in percentili_cams:
 
-            # 1. OR Combinato
-            A_comb, or_comb, inf_comb, sup_comb = calcola_stats_or(
-                df_picchi_comb, df_areu, p_areu, p_cams, delay, N_TOTALE
-            )
-            # 2. OR Ozono
-            A_ozono, or_ozono, inf_ozono, sup_ozono = calcola_stats_or(
-                df_picchi_ozono, df_areu, p_areu, p_cams, delay, N_TOTALE
-            )
-            # 3. OR Temperatura
-            A_temp, or_temp, inf_temp, sup_temp = calcola_stats_or(
-                df_picchi_temp, df_areu, p_areu, p_cams, delay, N_TOTALE
+    for p_areu in percentili_AREU:
+        log(f"delay={delay} | P_AREU={p_areu} | righe finora={len(risultati)}")
+        for p_ambientale in percentili_ambientali:
+
+            # ==========================================================
+            # A. ANALISI OZONO
+            # ==========================================================
+
+            (
+                A_o, B_o, C_o, D_o, N_o,
+                OR_o, inf_o, sup_o
+            ) = calcola_stats_or(
+                df_ozono,
+                df_picchi_ozono,
+                df_picchi_areu,
+                df_areu,
+                p_areu,
+                p_ambientale,
+                delay
             )
 
-            # Determinazione del fattore dominante
+            # ==========================================================
+            # B. ANALISI TEMPERATURA
+            # ==========================================================
+
+            (
+                A_t, B_t, C_t, D_t, N_t,
+                OR_t, inf_t, sup_t
+            ) = calcola_stats_or(
+                df_temperatura,
+                df_picchi_temperatura,
+                df_picchi_areu,
+                df_areu,
+                p_areu,
+                p_ambientale,
+                delay
+            )
+
+            # ==========================================================
+            # C. COMPONENTE CON OR MAGGIORE
+            # ==========================================================
+
             dominante = "N.D."
-            if not np.isnan(or_ozono) and not np.isnan(or_temp):
-                if or_ozono > or_temp:
+
+            if not np.isnan(OR_o) and not np.isnan(OR_t):
+
+                if OR_o > OR_t:
                     dominante = "Ozono"
-                elif or_temp > or_ozono:
+
+                elif OR_t > OR_o:
                     dominante = "Temperatura"
+
                 else:
                     dominante = "Equivalenti"
 
-            risultati_comparati.append(
-                {
-                    "percentile_AREU": p_areu,
-                    "percentile_CAMS": p_cams,
-                    "ritardo_giorni": delay,
-                    # --- COMBINATO ---
-                    "Coincidenze_COMB": A_comb,
-                    "OR_Combinato": or_comb,
-                    "IC95_COMB": f"[{inf_comb} - {sup_comb}]" if not np.isnan(or_comb) else "N.D.",
-                    # --- OZONO ---
-                    "Coincidenze_O3": A_ozono,
-                    "OR_Ozono": or_ozono,
-                    "IC95_O3": f"[{inf_ozono} - {sup_ozono}]" if not np.isnan(or_ozono) else "N.D.",
-                    # --- TEMPERATURA ---
-                    "Coincidenze_TEMP": A_temp,
-                    "OR_Temperatura": or_temp,
-                    "IC95_TEMP": f"[{inf_temp} - {sup_temp}]" if not np.isnan(or_temp) else "N.D.",
-                    # --- IMPATTO PREVALENTE ---
-                    "Componente_Prevalente": dominante,
-                }
-            )
+            # ==========================================================
+            # D. SALVATAGGIO RISULTATI
+            # ==========================================================
+
+            risultati.append({
+
+                "percentile_AREU": p_areu,
+
+                "percentile_Ambientale": p_ambientale,
+
+                "ritardo_giorni": delay,
+
+                # ---------------- OZONO ----------------
+
+                "A_Ozono": A_o,
+                "B_Ozono": B_o,
+                "C_Ozono": C_o,
+                "D_Ozono": D_o,
+                "N_Ozono": N_o,
+
+                "OR_Ozono": OR_o,
+
+                "IC95_inf_Ozono": inf_o,
+                "IC95_sup_Ozono": sup_o,
+
+                # ---------------- TEMPERATURA ----------------
+
+                "A_Temperatura": A_t,
+                "B_Temperatura": B_t,
+                "C_Temperatura": C_t,
+                "D_Temperatura": D_t,
+                "N_Temperatura": N_t,
+
+                "OR_Temperatura": OR_t,
+
+                "IC95_inf_Temperatura": inf_t,
+                "IC95_sup_Temperatura": sup_t,
+
+                # ---------------- CONFRONTO ----------------
+
+                "Componente_Prevalente": dominante
+
+            })
+
+    print(
+        f"Completato ritardo temporale: {delay} giorni"
+    )
+
 
 # ==============================================================================
-# 5. SALVATAGGIO DEI RISULTATI
+# 10. SALVATAGGIO DEI RISULTATI
 # ==============================================================================
-df_finale = pd.DataFrame(risultati_comparati)
-output_file = os.path.join(output_dir, "Risultati_Odds_Ratio_Scorporati.csv")
-df_finale.to_csv(output_file, index=False)
+
+print("\n7. ESPORTAZIONE DEI RISULTATI...")
+
+df_finale = pd.DataFrame(risultati)
+log(f"Colonne df_finale: {list(df_finale.columns)}")
+try:
+    df_finale.to_csv(
+    output_file,
+    index=False)
+    log(f"Salvato: {output_file} ({os.path.getsize(output_file)} byte)")
+except Exception as e:
+    log(f"ERRORE salvataggio CSV: {type(e).__name__}: {e}")
+    raise
+
+
+# ==============================================================================
+# 11. RIEPILOGO E CASO GUIDA
+# ==============================================================================
 
 print("\n" + "=" * 80)
-print("ELABORAZIONE SCORPORATA COMPLETATA CON SUCCESSO!")
-print(f"File salvato in: {output_file}")
+
+print("ELABORAZIONE COMPLETATA")
+
 print("=" * 80)
 
-# Anteprima del Caso Guida (P90 AREU, P96 CAMS, Lag 0)
+print("\nNumero di combinazioni analizzate:")
+
+print(len(df_finale))
+
+print("\nRisultati salvati in:")
+
+print(output_file)
+
+
+# Caso guida: P90 AREU, P96 ambientale, Lag 0
+
 caso_guida = df_finale[
     (df_finale["percentile_AREU"] == 90)
-    & (df_finale["percentile_CAMS"] == 96)
-    & (df_finale["ritardo_giorni"] == 0)
+    &
+    (df_finale["percentile_Ambientale"] == 96)
+    &
+    (df_finale["ritardo_giorni"] == 0)
 ]
 
-print("\nANTEPRIMA CASO GUIDA (P90 AREU, P96 CAMS, Lag 0):")
-print(caso_guida.to_string(index=False))
+print("\nCASO GUIDA (P90 AREU, P96 AMBIENTALE, LAG 0):")
+
+print(
+    caso_guida.to_string(index=False)
+)
+
+print("\n" + "=" * 80)
+
+print("FINE ELABORAZIONE")
+print("=" * 80)

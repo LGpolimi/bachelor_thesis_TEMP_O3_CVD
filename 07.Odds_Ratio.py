@@ -34,9 +34,9 @@ import pandas as pd
 # PERCORSI
 # ============================================================
 
-input_AREU = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/03. AREU picchi/Picchi_AREU_tutti_percentili.csv"
-input_CAMS = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/03. CAMS picchi/Picchi_CAMS_tutti_percentili.csv"
-input_riepilogo = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/04. Picchi combinati/Riepilogo_totale_combinazioni_delay.csv"
+input_AREU = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano-LorenzoGianquintieri-2425-AnalisiEpidemiologica/Dati/Dati aggiornati/03. AREU picchi/Picchi_AREU_tutti_percentili.csv"
+input_CAMS = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano-LorenzoGianquintieri-2425-AnalisiEpidemiologica/Dati/Dati aggiornati/03. CAMS picchi/Picchi_CAMS_tutti_percentili.csv"
+input_riepilogo = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano-LorenzoGianquintieri-2425-AnalisiEpidemiologica/Dati/Dati aggiornati/04. Picchi combinati/Riepilogo_totale_combinazioni_delay.csv"
 input_AREU_full = Path(
     "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano-LorenzoGianquintieri-2425-AnalisiEpidemiologica/Dati/Dati aggiornati/01.AREU adattati alla grigllia/dati_AREU_adattati_griglia.csv"
 )
