@@ -1,8 +1,8 @@
 # ==============================================================================
 # PROGETTO DI TESI
 #
-# ANALISI DELLA RELAZIONE TRA TEMPERATURE ELEVATE, OZONO ED EMERGENZE
-# CARDIOVASCOLARI IN LOMBARDIA
+# Analisi della relazione tra alte temperature, elevate concentrazioni
+# di ozono ed emergenze cardiovascolari in Lombardia.
 #
 # FASE 7: "Odds Ratio con fattori ambientali separati"
 #
