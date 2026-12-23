@@ -22,6 +22,7 @@ import os
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from matplotlib.ticker import MultipleLocator
 
 # ============================================================
 # 1. PERCORSI DEI FILE
@@ -257,6 +258,9 @@ else:
 
     plt.xticks([0, 1, 2, 3, 4])
     plt.grid(True, which="major", alpha=0.35)
+    plt.gca().yaxis.set_major_locator(
+        MultipleLocator(0.02)
+    )
     plt.tick_params(axis="y", labelsize=9)
     plt.margins(y=0.15)
     plt.legend()
@@ -278,9 +282,10 @@ else:
             cartella_output,
             "Grafico_Confronto_OR_Caso_Guida.png"
         ),
-        dpi=300
+        dpi=200
     )
     plt.show()
+    plt.close()
 
 # ============================================================
 # 8. GRAFICO 2 - MEDIA ARITMETICA DEGLI OR PER LAG
@@ -342,6 +347,9 @@ plt.title(
 
 plt.xticks([0, 1, 2, 3, 4])
 plt.grid(True, which="major", alpha=0.35)
+plt.gca().yaxis.set_major_locator(
+    MultipleLocator(0.025)
+)
 plt.tick_params(axis="y", labelsize=9)
 plt.margins(y=0.15)
 plt.legend()
@@ -362,9 +370,10 @@ plt.savefig(
         cartella_output,
         "Grafico_Confronto_OR_Medi_per_Lag.png"
     ),
-    dpi=300
+    dpi=200
 )
 plt.show()
+plt.close()
 
 # ============================================================
 # 9. GRAFICO 3 - DIFFERENZA TRA OR SEPARATI E COMBINATI
@@ -411,6 +420,9 @@ plt.title(
 
 plt.xticks([0, 1, 2, 3, 4])
 plt.grid(True, which="major", alpha=0.35)
+plt.gca().yaxis.set_major_locator(
+    MultipleLocator(0.02)
+)
 plt.tick_params(axis="y", labelsize=9)
 plt.margins(y=0.15)
 plt.legend()
@@ -431,9 +443,10 @@ plt.savefig(
         cartella_output,
         "Grafico_Differenze_OR_per_Lag.png"
     ),
-    dpi=300
+    dpi=200
 )
 plt.show()
+plt.close()
 
 # ============================================================
 # 10. SALVATAGGIO DELLA TABELLA DELLE MEDIE
