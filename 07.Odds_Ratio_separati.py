@@ -23,13 +23,13 @@
 # D = Assenza di entrambi i picchi
 #
 # INPUT:
-#   - dati_AREU_adattati_griglia.csv
-#   - Picchi_AREU_tutti_percentili.csv
-#   - dati_ozono_adattati_griglia.csv
-#   - dati_temperatura_adattati_griglia.csv
+#   • dati_AREU_adattati_griglia.csv
+#   • Picchi_AREU_tutti_percentili.csv
+#   • dati_ozono_adattati_griglia.csv
+#   • dati_temperatura_adattati_griglia.csv
 #
 # OUTPUT:
-#   - Risultati_Odds_Ratio_Scorporati.csv
+#   • Risultati_Odds_Ratio_Scorporati.csv
 # ==============================================================================
 
 import os

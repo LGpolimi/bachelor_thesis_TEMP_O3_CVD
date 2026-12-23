@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 
 # 1. PERCORSI FILE (Adeguati ai tuoi percorsi di sistema)
-input_path = "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano/Pycharm/06. Odds ratio scorporati/Risultati_Odds_Ratio_Scorporati.csv"
+input_path = ""
 
 # NOTA: Inserisci qui il percorso al dataset originale con le serie temporali dei giorni (se disponibile per l'asincrono)
 # Se utilizzi solo la sintesi, lo script calcolerà le metriche estraibili dalla tabella di sintesi.

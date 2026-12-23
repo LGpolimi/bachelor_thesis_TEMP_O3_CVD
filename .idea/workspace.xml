@@ -7,7 +7,8 @@
     <list default="true" id="305d609d-f559-45db-8339-230bc9276f6f" name="Changes" comment="Aggiornamenti">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/07.Odds_Ratio_separati.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio_separati.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/07.Odds_Ratio_separati_caratteristici.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio_separati_caratteristici.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/08.Odds_ratio_grafico_comparativo.py" beforeDir="false" afterPath="$PROJECT_DIR$/08.Odds_ratio_grafico_comparativo.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/09.Odds_ratio_conclusioni.py" beforeDir="false" afterPath="$PROJECT_DIR$/09.Odds_ratio_conclusioni.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -85,6 +86,7 @@
     "Python.07.Odds_Ratio_caratteristici.executor": "Run",
     "Python.07.Odds_Ratio_separati.executor": "Run",
     "Python.07.Odds_Ratio_separati_caratteristici.executor": "Run",
+    "Python.08.Odds_ratio_grafico_comparativo.executor": "Run",
     "Python.Lettura_df_completo_CAMS_Temp.executor": "Run",
     "Python.analisi_dati_areu.executor": "Run",
     "Python.calcolo_picchi_AREU.executor": "Run",
@@ -602,7 +604,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797978132693</updated>
     </task>
-    <option name="localTasksCounter" value="43" />
+    <task id="LOCAL-00043" summary="Aggiornamenti">
+      <option name="closed" value="true" />
+      <created>1797979285833</created>
+      <option name="number" value="00043" />
+      <option name="presentableId" value="LOCAL-00043" />
+      <option name="project" value="LOCAL" />
+      <updated>1797979285833</updated>
+    </task>
+    <option name="localTasksCounter" value="44" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
