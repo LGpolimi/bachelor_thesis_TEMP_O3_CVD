@@ -4,12 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="305d609d-f559-45db-8339-230bc9276f6f" name="Changes" comment="Aggiornamenti">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/07.Odds_Ratio_separati.py" beforeDir="false" afterPath="$PROJECT_DIR$/07.Odds_Ratio_separati.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/08.Odds_ratio_grafico_comparativo.py" beforeDir="false" afterPath="$PROJECT_DIR$/08.Odds_ratio_grafico_comparativo.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/09.Odds_ratio_conclusioni.py" beforeDir="false" afterPath="$PROJECT_DIR$/09.Odds_ratio_conclusioni.py" afterDir="false" />
-    </list>
+    <list default="true" id="305d609d-f559-45db-8339-230bc9276f6f" name="Changes" comment="Aggiornamenti" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -612,7 +607,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797979285833</updated>
     </task>
-    <option name="localTasksCounter" value="44" />
+    <task id="LOCAL-00044" summary="Aggiornamenti">
+      <option name="closed" value="true" />
+      <created>1797992555917</created>
+      <option name="number" value="00044" />
+      <option name="presentableId" value="LOCAL-00044" />
+      <option name="project" value="LOCAL" />
+      <updated>1797992555917</updated>
+    </task>
+    <option name="localTasksCounter" value="45" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

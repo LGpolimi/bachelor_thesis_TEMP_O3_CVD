@@ -28,26 +28,44 @@ import matplotlib.pyplot as plt
 # ============================================================
 
 input_completo = (
-    "/Users/lucavergani/Library/CloudStorage/"
-    "OneDrive-PolitecnicodiMilano-LorenzoGianquintieri-2425-AnalisiEpidemiologica/"
-    "Dati/Dati aggiornati/05. Odds ratio/"
-    "Risultati_Odds_Ratio_completi.csv"
+    "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano-LorenzoGianquintieri-2425-AnalisiEpidemiologica/Dati/Dati aggiornati/05. Odds ratio/Risultati_Odds_Ratio_completi.csv"
 )
 
 input_scorporato = (
-    "/Users/lucavergani/Library/CloudStorage/"
-    "OneDrive-PolitecnicodiMilano-LorenzoGianquintieri-2425-AnalisiEpidemiologica/"
-    "Dati/Dati aggiornati/06. Odds ratio scorporati/"
-    "Risultati_Odds_Ratio_Scorporati.csv"
+    "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano-LorenzoGianquintieri-2425-AnalisiEpidemiologica/Dati/Dati aggiornati/06. Odds ratio scorporati/Risultati_Odds_Ratio_Scorporati.csv"
 )
 
 cartella_output = (
-    "/Users/lucavergani/Library/CloudStorage/"
-    "OneDrive-PolitecnicodiMilano-Lorenzo-Gianquintieri-2425-AnalisiEpidemiologica/"
-    "Dati/Dati aggiornati/07. Confronto tra Odds Ratio"
+    "/Users/lucavergani/Library/CloudStorage/OneDrive-PolitecnicodiMilano-LorenzoGianquintieri-2425-AnalisiEpidemiologica/Dati/Dati aggiornati/07. Confronto tra Odds Ratio"
 )
 
 os.makedirs(cartella_output, exist_ok=True)
+
+def annota_valori_lag(df_plot, col_x, serie_offset, fmt="{:.2f}"):
+    """
+    Scrive il valore numerico su ciascun lag.
+    serie_offset: lista di tuple (nome_colonna, dx_pt, dy_pt, va)
+    """
+    for _, r in df_plot.iterrows():
+        x = r[col_x]
+        for col, dx, dy, va in serie_offset:
+            val = r[col]
+            if pd.notna(val):
+                plt.annotate(
+                    fmt.format(val),
+                    (x, val),
+                    textcoords="offset points",
+                    xytext=(dx, dy),
+                    ha="center",
+                    va=va,
+                    fontsize=8.5,
+                    bbox=dict(
+                        boxstyle="round,pad=0.15",
+                        facecolor="white",
+                        edgecolor="none",
+                        alpha=0.75,
+                    ),
+                )
 
 # ============================================================
 # 2. CONTROLLO E CARICAMENTO DEI FILE
@@ -180,11 +198,8 @@ print(
     len(df_scorporato) - len(df)
 )
 
-# Salvataggio del dataset unito
-df.to_csv(
-    os.path.join(cartella_output, "Dataset_Confronto_OR.csv"),
-    index=False
-)
+out_dataset = os.path.join(cartella_output, "Dataset_Confronto_OR.csv")
+df.to_csv(out_dataset, index=False)
 
 # ============================================================
 # 7. GRAFICO 1 - CASO GUIDA P90 AREU, P96 AMBIENTALE
@@ -241,10 +256,23 @@ else:
     )
 
     plt.xticks([0, 1, 2, 3, 4])
-    plt.grid(alpha=0.3)
+    plt.grid(True, which="major", alpha=0.35)
+    plt.tick_params(axis="y", labelsize=9)
+    plt.margins(y=0.15)
     plt.legend()
-    plt.tight_layout()
 
+    annota_valori_lag(
+        df_guida,
+        "ritardo_giorni",
+        [
+            ("OR_Combinato", 0, 10, "bottom"),
+            ("OR_Ozono", 0, 10, "bottom"),
+            ("OR_Temperatura", 0, -14, "top"),
+        ],
+        fmt="{:.2f}",
+    )
+
+    plt.tight_layout()
     plt.savefig(
         os.path.join(
             cartella_output,
@@ -252,7 +280,6 @@ else:
         ),
         dpi=300
     )
-
     plt.show()
 
 # ============================================================
@@ -314,10 +341,22 @@ plt.title(
 )
 
 plt.xticks([0, 1, 2, 3, 4])
-plt.grid(alpha=0.3)
+plt.grid(True, which="major", alpha=0.35)
+plt.tick_params(axis="y", labelsize=9)
+plt.margins(y=0.15)
 plt.legend()
-plt.tight_layout()
 
+annota_valori_lag(
+    medie,
+    "ritardo_giorni",
+    [
+        ("OR_Combinato", 0, 10, "bottom"),
+        ("OR_Ozono", 0, 10, "bottom"),
+        ("OR_Temperatura", 0, -14, "top"),
+    ],
+    fmt="{:.2f}",
+)
+plt.tight_layout()
 plt.savefig(
     os.path.join(
         cartella_output,
@@ -325,7 +364,6 @@ plt.savefig(
     ),
     dpi=300
 )
-
 plt.show()
 
 # ============================================================
@@ -372,10 +410,22 @@ plt.title(
 )
 
 plt.xticks([0, 1, 2, 3, 4])
-plt.grid(alpha=0.3)
+plt.grid(True, which="major", alpha=0.35)
+plt.tick_params(axis="y", labelsize=9)
+plt.margins(y=0.15)
 plt.legend()
-plt.tight_layout()
 
+annota_valori_lag(
+    medie,
+    "ritardo_giorni",
+    [
+        ("Differenza_Ozono", 0, 10, "bottom"),
+        ("Differenza_Temperatura", 0, -14, "top"),
+    ],
+    fmt="{:+.2f}",
+)
+
+plt.tight_layout()
 plt.savefig(
     os.path.join(
         cartella_output,
@@ -383,31 +433,36 @@ plt.savefig(
     ),
     dpi=300
 )
-
 plt.show()
 
 # ============================================================
 # 10. SALVATAGGIO DELLA TABELLA DELLE MEDIE
 # ============================================================
 
-medie.to_csv(
-    os.path.join(
-        cartella_output,
-        "Tabella_Medie_e_Differenze_OR.csv"
-    ),
-    index=False
+out_medie = os.path.join(
+    cartella_output,
+    "Tabella_Medie_e_Differenze_OR.csv"
 )
+medie.to_csv(out_medie, index=False)
+
+print("\n==========================================")
+print("VERIFICA FILE IN OUTPUT")
+print("==========================================")
+
+for nome_file in [
+    "Dataset_Confronto_OR.csv",
+    "Grafico_Confronto_OR_Caso_Guida.png",
+    "Grafico_Confronto_OR_Medi_per_Lag.png",
+    "Grafico_Differenze_OR_per_Lag.png",
+    "Tabella_Medie_e_Differenze_OR.csv",
+]:
+    percorso_out = os.path.join(cartella_output, nome_file)
+    if os.path.exists(percorso_out):
+        print(f"OK: {os.path.abspath(percorso_out)} ({os.path.getsize(percorso_out)} byte)")
+    else:
+        print(f"MANCANTE: {os.path.abspath(percorso_out)}")
 
 print("\n==========================================")
 print("ANALISI COMPLETATA")
 print("==========================================")
 
-print("File salvati nella cartella:")
-print(cartella_output)
-
-print("\nOutput prodotti:")
-print("- Dataset_Confronto_OR.csv")
-print("- Grafico_Confronto_OR_Caso_Guida.png")
-print("- Grafico_Confronto_OR_Medi_per_Lag.png")
-print("- Grafico_Differenze_OR_per_Lag.png")
-print("- Tabella_Medie_e_Differenze_OR.csv")
